@@ -38,7 +38,7 @@ Write-Host "Address: $url"
 Write-Host 'Your browser shows the QR code. Leave this window open until the 3DS is done.'
 Write-Host 'If Windows asks about the network, choose Allow.'
 Write-Host ''
-if (-not $env:SEND_NO_BROWSER) { Start-Process "http://localhost:$port/" }
+if (-not $env:SEND_NO_BROWSER) { Start-Process "http://${ip}:$port/" }
 
 $buf = New-Object byte[] 65536
 while ($true) {
