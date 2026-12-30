@@ -125,5 +125,22 @@ SECTIONS {
 			. = ALIGN(4);
 			__weekend1_end = .;
 		}
+		.weekend1b
+		{
+			. = . + 2;
+			KEEP(src/weekend1b/*.o(.text))
+			__weekend1b_ctor = .;
+			KEEP(src/weekend1b/*.o(.text.startup._GLOBAL__*))
+			KEEP(src/weekend1b/*.o(.text.*))
+			KEEP(src/weekend1b/*.o(.rodata*))
+			KEEP(src/weekend1b/*.o(.sdata*))
+			KEEP(src/weekend1b/*.o(.data*))
+			KEEP(src/weekend1b/*.o(.sbss*))
+			KEEP(src/weekend1b/*.o(.bss*))
+			KEEP(src/weekend1b/*.o(.ctors))
+			
+			. = ALIGN(4);
+			__weekend1b_end = .;
+		}
 	}
 }

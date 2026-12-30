@@ -15,7 +15,10 @@ all: \
 	iso/music/milf/milf.mus \
 	iso/music/senpai/senpai.mus \
 	iso/music/roses/roses.mus \
-	iso/music/thorns/thorns.mus
+	iso/music/thorns/thorns.mus \
+	iso/music/darnell/darnell.mus \
+	iso/music/darnell-erect/darnell-erect.mus \
+	iso/music/darnell-bf/darnell-bf.mus
 
 iso/%.mus: iso/%.txt
 	tools/funkinmuspak/funkinmuspak $@ $<

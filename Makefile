@@ -25,6 +25,7 @@ SRCS = src/boot/main.c \
        src/boot/object/splash.c \
        src/menu/menu.c \
        src/weekend1/weekend1.c \
+       src/weekend1b/weekend1b.c \
        src/week1/week1.c \
        src/week2/week2.c \
        src/week3/week3.c \
@@ -33,7 +34,7 @@ SRCS = src/boot/main.c \
        mips/common/crt0/crt0.s
 
 OVERLAYSCRIPT  ?= overlay.ld
-OVERLAYSECTION ?= .menu .week1 .week2 .week3 .week4 .week6 .weekend1
+OVERLAYSECTION ?= .menu .week1 .week2 .week3 .week4 .week6 .weekend1 .weekend1b
 
 CPPFLAGS += -Wall -Wextra -pedantic -Isrc/ -mno-check-zero-division
 #Open-source PSn00bSDK libraries (build them with mips/psn00b/build_libs.sh)
@@ -48,7 +49,9 @@ all: \
 	iso/week3/week3.exe \
 	iso/week4/week4.exe \
 	iso/week6/week6.exe \
-	iso/weekend1/weekend1.exe
+	iso/weekend1/weekend1.exe \
+	iso/weekend1/weekend1e.exe \
+	iso/weekend1/weekend1b.exe
 
 iso/%.exe:
 	tools/funkinexepak/funkinexepak $@ $^
@@ -59,4 +62,6 @@ iso/week2/week2.exe: Overlay.week2 iso/stage/hud0.tim iso/week1/hud1.tim iso/wee
 iso/week3/week3.exe: Overlay.week3 iso/stage/hud0.tim iso/week1/hud1.tim iso/week3/back0.tim iso/week3/back1.tim iso/week3/back2.tim iso/week3/back3.tim iso/week3/back4.tim iso/week3/back5.tim
 iso/week4/week4.exe: Overlay.week4 iso/stage/hud0.tim iso/week1/hud1.tim iso/week4/back0.tim iso/week4/back1.tim iso/week4/back2.tim iso/week4/back3.tim iso/week4/back4.tim
 iso/week6/week6.exe: Overlay.week6 iso/week6/hud0.tim iso/week6/hud1.tim iso/week6/back0.tim iso/week6/back1.tim iso/week6/back2.tim iso/week6/back3.tim
-iso/weekend1/weekend1.exe: Overlay.weekend1 iso/stage/hud0.tim iso/weekend1/hud1.tim
+iso/weekend1/weekend1.exe: Overlay.weekend1 iso/stage/hud0.tim iso/weekend1/hud1.tim iso/weekend1/sky0.tim iso/weekend1/road0.tim iso/weekend1/road1.tim iso/weekend1/fg0.tim iso/weekend1/fg1.tim
+iso/weekend1/weekend1e.exe: Overlay.weekend1 iso/stage/hud0.tim iso/weekend1/hud1.tim iso/weekend1/skye0.tim iso/weekend1/roade0.tim iso/weekend1/roade1.tim iso/weekend1/fge0.tim iso/weekend1/fge1.tim
+iso/weekend1/weekend1b.exe: Overlay.weekend1b iso/stage/hud0.tim iso/weekend1/hud1.tim iso/weekend1/skye0.tim iso/weekend1/roade0.tim iso/weekend1/roade1.tim iso/weekend1/fge0.tim iso/weekend1/fge1.tim

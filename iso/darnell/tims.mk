@@ -1,0 +1,1 @@
+iso/darnell/main.arc: iso/darnell/i0.lz iso/darnell/i1.lz iso/darnell/i2.lz iso/darnell/i3.lz iso/darnell/i4.lz iso/darnell/i5.lz iso/darnell/i6.lz iso/darnell/l0.lz iso/darnell/l1.lz iso/darnell/l2.lz iso/darnell/d0.lz iso/darnell/d1.lz iso/darnell/d2.lz iso/darnell/u0.lz iso/darnell/u1.lz iso/darnell/u2.lz iso/darnell/r0.lz iso/darnell/r1.lz iso/darnell/r2.lz

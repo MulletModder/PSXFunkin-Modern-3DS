@@ -96,14 +96,14 @@ static const StageDef stage_defs[StageId_Max] = {
 	//Weekend 1 (each version of a song has its own music, so it has its own stage)
 	[StageId_W1_1] = {
 		"\\WEEKEND1\\WEEKEND1.EXE;1", Weekend1_SetPtr,
-		"\\WEEKEND1\\TEST.MUS;1"
+		"\\WEEKEND1\\DARNELL.MUS;1"
 	},
 	[StageId_W1_1Erect] = {
-		"\\WEEKEND1\\WEEKEND1.EXE;1", Weekend1_SetPtr,
-		"\\WEEKEND1\\TESTE.MUS;1"
+		"\\WEEKEND1\\WEEKND1E.EXE;1", Weekend1_SetPtr, //Same code, other backdrop
+		"\\WEEKEND1\\DARNELLE.MUS;1"
 	},
-	[StageId_W1_1Pico] = {
-		"\\WEEKEND1\\WEEKEND1.EXE;1", Weekend1_SetPtr,
-		"\\WEEKEND1\\TESTP.MUS;1"
+	[StageId_W1_1BF] = {
+		"\\WEEKEND1\\WEEKND1B.EXE;1", Weekend1B_SetPtr,
+		"\\WEEKEND1\\DARNELLB.MUS;1"
 	},
 };

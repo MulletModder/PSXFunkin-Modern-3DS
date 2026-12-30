@@ -1,0 +1,1 @@
+iso/nene/main.arc: iso/nene/l0.lz iso/nene/l1.lz iso/nene/l2.lz iso/nene/l3.lz iso/nene/l4.lz iso/nene/r0.lz iso/nene/r1.lz iso/nene/r2.lz iso/nene/r3.lz iso/nene/r4.lz iso/nene/c0.lz iso/nene/c1.lz iso/nene/c2.lz iso/nene/c3.lz iso/nene/s0.lz iso/nene/s1.lz iso/nene/s2.lz iso/nene/s3.lz

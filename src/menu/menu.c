@@ -140,6 +140,7 @@ static struct
 		struct
 		{
 			u8 id, diff;
+			boolean mix; //Freeplay: play the song's other version (Pico or BF mix)
 			boolean story;
 		} stage;
 	} page_param;
@@ -227,8 +228,12 @@ static void Menu_DrawBack(boolean flash, s32 scroll, u8 r0, u8 g0, u8 b0, u8 r1,
 		Gfx_DrawTexCol(&menu.tex_back, &back_src, &back_dst, r1, g1, b1);
 }
 
-static void Menu_DifficultySelector(s32 x, s32 y)
+static void Menu_DifficultySelector(s32 x, s32 y, u8 last_diff)
 {
+	//Limit to the difficulties this song has
+	if (menu.page_param.stage.diff > last_diff)
+		menu.page_param.stage.diff = last_diff;
+	
 	//Change difficulty
 	if (menu.next_page == menu.page && Trans_Idle())
 	{
@@ -237,11 +242,11 @@ static void Menu_DifficultySelector(s32 x, s32 y)
 			if (menu.page_param.stage.diff > StageDiff_Easy)
 				menu.page_param.stage.diff--;
 			else
-				menu.page_param.stage.diff = StageDiff_Hard;
+				menu.page_param.stage.diff = last_diff;
 		}
 		if (pad_state.press & PAD_RIGHT)
 		{
-			if (menu.page_param.stage.diff < StageDiff_Hard)
+			if (menu.page_param.stage.diff < last_diff)
 				menu.page_param.stage.diff++;
 			else
 				menu.page_param.stage.diff = StageDiff_Easy;
@@ -254,14 +259,16 @@ static void Menu_DifficultySelector(s32 x, s32 y)
 		{{240, 64, 16, 32}, {240, 96, 16, 32}}, //right
 	};
 	
-	Gfx_BlitTex(&menu.tex_story, &arrow_src[0][(pad_state.held & PAD_LEFT) != 0], x - 40 - 16, y - 16);
-	Gfx_BlitTex(&menu.tex_story, &arrow_src[1][(pad_state.held & PAD_RIGHT) != 0], x + 40, y - 16);
+	Gfx_BlitTex(&menu.tex_story, &arrow_src[0][(pad_state.held & PAD_LEFT) != 0], x - 48 - 16, y - 16);
+	Gfx_BlitTex(&menu.tex_story, &arrow_src[1][(pad_state.held & PAD_RIGHT) != 0], x + 48, y - 16);
 	
 	//Draw difficulty
 	static const RECT diff_srcs[] = {
 		{  0, 96, 64, 18},
 		{ 64, 96, 80, 18},
 		{144, 96, 64, 18},
+		{  0, 128, 64, 18},
+		{ 64, 128, 92, 18},
 	};
 	
 	const RECT *diff_src = &diff_srcs[menu.page_param.stage.diff];
@@ -275,6 +282,12 @@ static void Menu_DrawWeek(const char *week, s32 x, s32 y)
 	{
 		//Tutorial
 		RECT label_src = {0, 0, 112, 32};
+		Gfx_BlitTex(&menu.tex_story, &label_src, x, y);
+	}
+	else if (*week == 'W')
+	{
+		//Weekend 1
+		RECT label_src = {0, 147, 73, 32};
 		Gfx_BlitTex(&menu.tex_story, &label_src, x, y);
 	}
 	else
@@ -697,6 +710,7 @@ void Menu_Tick(void)
 				{"5", StageId_5_1, "RED SNOW", {"COCOA", "EGGNOG", "WINTER HORRORLAND"}},
 				{"6", StageId_6_1, "HATING SIMULATOR", {"SENPAI", "ROSES", "THORNS"}},
 				{"7", StageId_7_1, "TANKMAN", {"UGH", "GUNS", "STRESS"}},
+				{"W", StageId_W1_1, "DUE DEBTS", {"DARNELL", NULL, NULL}},
 			};
 			
 			//Initialize page
@@ -718,7 +732,7 @@ void Menu_Tick(void)
 			}
 			
 			//Draw difficulty selector
-			Menu_DifficultySelector(SCREEN_WIDTH - 75, 80);
+			Menu_DifficultySelector(SCREEN_WIDTH - 75, 80, StageDiff_Hard);
 			
 			//Handle option and selection
 			if (menu.trans_time > 0 && (menu.trans_time -= timer_dt) <= 0)
@@ -818,30 +832,36 @@ void Menu_Tick(void)
 				StageId stage;
 				u32 col;
 				const char *text;
+				
+				//Other versions, 0 if there aren't any (no song has stage 0 as another version)
+				StageId erect; //Erect and Nightmare
+				StageId mix;
+				const char *mix_name;
 			} menu_options[] = {
-				//{StageId_4_4, 0xFFFC96D7, "TEST"},
-				{StageId_1_4, 0xFF9271FD, "TUTORIAL"},
-				{StageId_1_1, 0xFF9271FD, "BOPEEBO"},
-				{StageId_1_2, 0xFF9271FD, "FRESH"},
-				{StageId_1_3, 0xFF9271FD, "DADBATTLE"},
-				{StageId_2_1, 0xFF223344, "SPOOKEEZ"},
-				{StageId_2_2, 0xFF223344, "SOUTH"},
-				{StageId_2_3, 0xFF223344, "MONSTER"},
-				{StageId_3_1, 0xFF941653, "PICO"},
-				{StageId_3_2, 0xFF941653, "PHILLY NICE"},
-				{StageId_3_3, 0xFF941653, "BLAMMED"},
-				{StageId_4_1, 0xFFFC96D7, "SATIN PANTIES"},
-				{StageId_4_2, 0xFFFC96D7, "HIGH"},
-				{StageId_4_3, 0xFFFC96D7, "MILF"},
-				{StageId_5_1, 0xFFA0D1FF, "COCOA"},
-				{StageId_5_2, 0xFFA0D1FF, "EGGNOG"},
-				{StageId_5_3, 0xFFA0D1FF, "WINTER HORRORLAND"},
-				{StageId_6_1, 0xFFFF78BF, "SENPAI"},
-				{StageId_6_2, 0xFFFF78BF, "ROSES"},
-				{StageId_6_3, 0xFFFF78BF, "THORNS"},
-				{StageId_7_1, 0xFFF6B604, "UGH"},
-				{StageId_7_2, 0xFFF6B604, "GUNS"},
-				{StageId_7_3, 0xFFF6B604, "STRESS"},
+				//{StageId_4_4, 0xFFFC96D7, "TEST", 0, 0, NULL},
+				{StageId_1_4, 0xFF9271FD, "TUTORIAL", 0, 0, NULL},
+				{StageId_1_1, 0xFF9271FD, "BOPEEBO", 0, 0, NULL},
+				{StageId_1_2, 0xFF9271FD, "FRESH", 0, 0, NULL},
+				{StageId_1_3, 0xFF9271FD, "DADBATTLE", 0, 0, NULL},
+				{StageId_2_1, 0xFF223344, "SPOOKEEZ", 0, 0, NULL},
+				{StageId_2_2, 0xFF223344, "SOUTH", 0, 0, NULL},
+				{StageId_2_3, 0xFF223344, "MONSTER", 0, 0, NULL},
+				{StageId_3_1, 0xFF941653, "PICO", 0, 0, NULL},
+				{StageId_3_2, 0xFF941653, "PHILLY NICE", 0, 0, NULL},
+				{StageId_3_3, 0xFF941653, "BLAMMED", 0, 0, NULL},
+				{StageId_4_1, 0xFFFC96D7, "SATIN PANTIES", 0, 0, NULL},
+				{StageId_4_2, 0xFFFC96D7, "HIGH", 0, 0, NULL},
+				{StageId_4_3, 0xFFFC96D7, "MILF", 0, 0, NULL},
+				{StageId_5_1, 0xFFA0D1FF, "COCOA", 0, 0, NULL},
+				{StageId_5_2, 0xFFA0D1FF, "EGGNOG", 0, 0, NULL},
+				{StageId_5_3, 0xFFA0D1FF, "WINTER HORRORLAND", 0, 0, NULL},
+				{StageId_6_1, 0xFFFF78BF, "SENPAI", 0, 0, NULL},
+				{StageId_6_2, 0xFFFF78BF, "ROSES", 0, 0, NULL},
+				{StageId_6_3, 0xFFFF78BF, "THORNS", 0, 0, NULL},
+				{StageId_7_1, 0xFFF6B604, "UGH", 0, 0, NULL},
+				{StageId_7_2, 0xFFF6B604, "GUNS", 0, 0, NULL},
+				{StageId_7_3, 0xFFF6B604, "STRESS", 0, 0, NULL},
+				{StageId_W1_1, 0xFF735EB0, "DARNELL", StageId_W1_1Erect, StageId_W1_1BF, "BF MIX"},
 			};
 			
 			//Initialize page
@@ -849,6 +869,7 @@ void Menu_Tick(void)
 			{
 				menu.scroll = COUNT_OF(menu_options) * FIXED_DEC(24 + SCREEN_HEIGHT2,1);
 				menu.page_param.stage.diff = StageDiff_Normal;
+				menu.page_param.stage.mix = false;
 				menu.page_state.freeplay.back_r = FIXED_DEC(255,1);
 				menu.page_state.freeplay.back_g = FIXED_DEC(255,1);
 				menu.page_state.freeplay.back_b = FIXED_DEC(255,1);
@@ -863,7 +884,15 @@ void Menu_Tick(void)
 			);
 			
 			//Draw difficulty selector
-			Menu_DifficultySelector(SCREEN_WIDTH - 100, SCREEN_HEIGHT2 - 48);
+			boolean mix = menu.page_param.stage.mix && menu_options[menu.select].mix != 0;
+			Menu_DifficultySelector(SCREEN_WIDTH - 72, SCREEN_HEIGHT2 - 48, (menu_options[menu.select].erect != 0 && !mix) ? StageDiff_Nightmare : StageDiff_Hard);
+			
+			//Draw which version is selected
+			if (menu_options[menu.select].mix != 0)
+			{
+				menu.font_arial.draw_col(&menu.font_arial, mix ? menu_options[menu.select].mix_name : "ORIGINAL", SCREEN_WIDTH - 72, SCREEN_HEIGHT2 - 32, FontAlign_Center, 0x80, 0x80, mix ? 0x00 : 0x80);
+				menu.font_arial.draw_col(&menu.font_arial, "Triangle to change", SCREEN_WIDTH - 72, SCREEN_HEIGHT2 - 20, FontAlign_Center, 0x60, 0x60, 0x60);
+			}
 			
 			//Handle option and selection
 			if (menu.next_page == menu.page && Trans_Idle())
@@ -884,11 +913,20 @@ void Menu_Tick(void)
 						menu.select = 0;
 				}
 				
+				//Switch version if triangle is pressed
+				if ((pad_state.press & PAD_TRIANGLE) && menu_options[menu.select].mix != 0)
+					menu.page_param.stage.mix ^= true;
+				
 				//Select option if cross is pressed
 				if (pad_state.press & (PAD_START | PAD_CROSS))
 				{
 					menu.next_page = MenuPage_Stage;
-					menu.page_param.stage.id = menu_options[menu.select].stage;
+					if (menu.page_param.stage.mix && menu_options[menu.select].mix != 0)
+						menu.page_param.stage.id = menu_options[menu.select].mix;
+					else if (menu.page_param.stage.diff >= StageDiff_Erect)
+						menu.page_param.stage.id = menu_options[menu.select].erect;
+					else
+						menu.page_param.stage.id = menu_options[menu.select].stage;
 					menu.page_param.stage.story = false;
 					Trans_Start();
 				}
@@ -974,7 +1012,7 @@ void Menu_Tick(void)
 			
 			//Draw difficulty selector
 			if (menu_options[menu.select].difficulty)
-				Menu_DifficultySelector(SCREEN_WIDTH - 100, SCREEN_HEIGHT2 - 48);
+				Menu_DifficultySelector(SCREEN_WIDTH - 100, SCREEN_HEIGHT2 - 48, StageDiff_Hard);
 			
 			//Handle option and selection
 			if (menu.next_page == menu.page && Trans_Idle())
@@ -1567,7 +1605,7 @@ void Menu_Tick(void)
 			
 			//Draw difficulty selector
 			if (menu_options[menu.select].diff)
-				Menu_DifficultySelector(SCREEN_WIDTH - 100, SCREEN_HEIGHT2 - 48);
+				Menu_DifficultySelector(SCREEN_WIDTH - 100, SCREEN_HEIGHT2 - 48, StageDiff_Hard);
 			
 			//Draw options
 			s32 next_scroll = menu.select * FIXED_DEC(24,1);

@@ -67,9 +67,9 @@ typedef enum
 	StageId_7_2, //Guns
 	StageId_7_3, //Stress
 	
-	StageId_W1_1,      //Placeholder song, waiting for Darnell
-	StageId_W1_1Erect, //Placeholder song (Erect and Nightmare)
-	StageId_W1_1Pico,  //Placeholder song (Pico mix)
+	StageId_W1_1,      //Darnell
+	StageId_W1_1Erect, //Darnell (Erect and Nightmare)
+	StageId_W1_1BF,    //Darnell (BF mix)
 	
 	StageId_Kapi_1, //Wocky
 	StageId_Kapi_2, //Beathoven
@@ -86,7 +86,7 @@ typedef enum
 	StageId_Max
 } StageId;
 
-#define StageId_LastVanilla StageId_W1_1Pico
+#define StageId_LastVanilla StageId_W1_1BF
 
 typedef enum
 {
