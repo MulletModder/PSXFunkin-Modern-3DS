@@ -75,6 +75,18 @@
 				<file name = "week6_3.mus" type = "data" source = "iso/music/thorns/thorns.mus"/>
 			</dir>
 			
+			<!-- Cutscenes, made by tools/fnfimport/movies.py -->
+			<dir name = "movie">
+				<file name = "movie.exe" type = "data" source = "iso/movie/movie.exe"/>
+				<file name = "darnell.str" type = "mixed" source = "iso/cutscene/darnell.str"/>
+				<file name = "2hot.str" type = "mixed" source = "iso/cutscene/2hot.str"/>
+				<file name = "blazin.str" type = "mixed" source = "iso/cutscene/blazin.str"/>
+				<file name = "ugh.str" type = "mixed" source = "iso/cutscene/ugh.str"/>
+				<file name = "guns.str" type = "mixed" source = "iso/cutscene/guns.str"/>
+				<file name = "stress.str" type = "mixed" source = "iso/cutscene/stress.str"/>
+				<file name = "stressp.str" type = "mixed" source = "iso/cutscene/stressp.str"/>
+			</dir>
+
 			<!-- Pause menu -->
 			<dir name = "pause">
 				<file name = "font.bin" type = "data" source = "iso/pause/font.bin"/>

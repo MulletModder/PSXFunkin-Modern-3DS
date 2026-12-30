@@ -13,13 +13,13 @@ SRCS = src/boot/main.c \
        src/boot/stage.c \
        src/boot/death.c \
        src/boot/pause.c \
+       src/boot/cutscene.c \
        src/boot/psx/psx.c \
        src/boot/psx/io.c \
        src/boot/psx/gfx.c \
        src/boot/psx/audio.c \
        src/boot/psx/pad.c \
        src/boot/psx/timer.c \
-       src/boot/psx/movie.c \
        src/boot/animation.c \
        src/boot/character.c \
        src/boot/modchar.c \
@@ -30,6 +30,10 @@ SRCS = src/boot/main.c \
        src/boot/freeplay.c \
        src/freeplay/freeplay.c \
        src/modern/modern.c \
+       src/movie/movie.c \
+       src/movie/mdec.c \
+       src/movie/vlc.c \
+       src/movie/vlcdec.s \
        src/week1/week1.c \
        src/week2/week2.c \
        src/week3/week3.c \
@@ -38,7 +42,7 @@ SRCS = src/boot/main.c \
        mips/common/crt0/crt0.s
 
 OVERLAYSCRIPT  ?= overlay.ld
-OVERLAYSECTION ?= .menu .freeplay .week1 .week2 .week3 .week4 .week6 .modern
+OVERLAYSECTION ?= .menu .freeplay .week1 .week2 .week3 .week4 .week6 .modern .movie
 
 CPPFLAGS += -Wall -Wextra -pedantic -Isrc/ -mno-check-zero-division
 #Open-source PSn00bSDK libraries (build them with mips/psn00b/build_libs.sh)
@@ -52,6 +56,7 @@ all: \
 	iso/pause/font.bin \
 	iso/menu/menu.exe \
 	iso/freeplay/freeplay.exe \
+	iso/movie/movie.exe \
 	iso/week1/week1.exe \
 	iso/week2/week2.exe \
 	iso/week3/week3.exe \
@@ -69,6 +74,7 @@ iso/pause/font.bin: iso/font/bold.tim iso/font/arial.tim
 	dd if=iso/font/arial.tim of=$@ bs=2048 seek=8 conv=notrunc status=none
 
 iso/menu/menu.exe: Overlay.menu iso/menu/back.tim iso/menu/ng.tim iso/menu/story.tim iso/menu/title.tim iso/font/bold.tim iso/font/arial.tim
+iso/movie/movie.exe: Overlay.movie
 iso/week1/week1.exe: Overlay.week1 iso/stage/hud0.tim iso/week1/hud1.tim iso/week1/back0.tim iso/week1/back1.tim
 iso/week2/week2.exe: Overlay.week2 iso/stage/hud0.tim iso/week1/hud1.tim iso/week2/back0.tim iso/week2/back1.tim iso/week2/back2.tim
 iso/week3/week3.exe: Overlay.week3 iso/stage/hud0.tim iso/week1/hud1.tim iso/week3/back0.tim iso/week3/back1.tim iso/week3/back2.tim iso/week3/back3.tim iso/week3/back4.tim iso/week3/back5.tim

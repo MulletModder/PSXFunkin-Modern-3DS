@@ -142,5 +142,22 @@ SECTIONS {
 			. = ALIGN(4);
 			__freeplay_end = .;
 		}
+		.movie
+		{
+			. = . + 2;
+			KEEP(src/movie/*.o(.text))
+			__movie_ctor = .;
+			KEEP(src/movie/*.o(.text.startup._GLOBAL__*))
+			KEEP(src/movie/*.o(.text.*))
+			KEEP(src/movie/*.o(.rodata*))
+			KEEP(src/movie/*.o(.sdata*))
+			KEEP(src/movie/*.o(.data*))
+			KEEP(src/movie/*.o(.sbss*))
+			KEEP(src/movie/*.o(.bss*))
+			KEEP(src/movie/*.o(.ctors))
+			
+			. = ALIGN(4);
+			__movie_end = .;
+		}
 	}
 }

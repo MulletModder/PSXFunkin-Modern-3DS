@@ -12,7 +12,7 @@
 #include "pad.h"
 #include "main.h"
 #include "random.h"
-#include "movie.h"
+#include "cutscene.h"
 #include "network.h"
 
 #include "menu/menu.h"
@@ -1182,6 +1182,9 @@ void Stage_Load(StageId id, StageDiff difficulty, boolean story)
 
 void Stage_LoadScr(StageId id, StageDiff difficulty, boolean story)
 {
+	//Play the cutscene that comes before this song
+	Cutscene_Play(id, false, story);
+	
 	//Wrap stage load in loading screen
 	LoadScr_Start();
 	Stage_Load(id, difficulty, story);
@@ -1233,7 +1236,7 @@ static boolean Stage_NextStage(void)
 		return false;
 	}
 	stage.stage_def = &stage_defs[stage.stage_id];
-	stage.next_load = strcmp(last_def->overlay_path, stage.stage_def->overlay_path) != 0;
+	stage.next_load = strcmp(last_def->overlay_path, stage.stage_def->overlay_path) != 0 || Cutscene_Has(stage.stage_id, false, true);
 	return true;
 }
 
@@ -1266,6 +1269,29 @@ void Stage_Tick(void)
 		Pause_Leave();
 		switch (stage.trans)
 		{
+			case StageTrans_Cutscene:
+			{
+				//Play the cutscene that comes after this song, and then go on
+				u8 last = stage.stage_id;
+				boolean next = stage.story && Stage_NextStage();
+				stage.next_load = false;
+				Stage_Unload();
+				Cutscene_Play(last, true, stage.story);
+				if (next)
+				{
+					Stage_LoadScr(stage.stage_id, stage.stage_diff, stage.story);
+					Trans_Clear();
+					Timer_Reset();
+				}
+				else
+				{
+					LoadScr_Start();
+					Menu_Load(stage.story ? MenuPage_Story : MenuPage_Freeplay);
+					LoadScr_End();
+					return;
+				}
+				break;
+			}
 			case StageTrans_NextStage:
 				//Load next stage
 				if (stage.next_load || Stage_NextStage())
@@ -1436,6 +1462,11 @@ void Stage_Tick(void)
 					if (stage.next_load)
 					{
 						//Already on the way to a song in another overlay
+					}
+					else if (Cutscene_Has(stage.stage_id, true, stage.story))
+					{
+						stage.trans = StageTrans_Cutscene;
+						Trans_Start();
 					}
 					else if (stage.story == false)
 					{

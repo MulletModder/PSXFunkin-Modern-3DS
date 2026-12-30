@@ -17,3 +17,4 @@ iso/music/*/*.wav
 !iso/modern/*/*.bin
 !iso/modern/*/*.tim
 !iso/freeplay/*.tim
+iso/cutscene/*.str

@@ -4,11 +4,12 @@
   file, You can obtain one at http://mozilla.org/MPL/2.0/.
 */
 
-#include "../movie.h"
+#ifndef PSXF_GUARD_MOVIE_H
+#define PSXF_GUARD_MOVIE_H
 
-//Movie interface
-void Movie_Play(const char *path, u32 length)
-{
-	(void)path;
-	(void)length;
-}
+#include "psx.h"
+
+//Only while the movie overlay is loaded, see boot/cutscene.c
+void Movie_Run(const char *path);
+
+#endif

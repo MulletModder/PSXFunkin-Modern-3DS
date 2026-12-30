@@ -113,6 +113,7 @@ typedef enum
 {
 	StageTrans_Menu,
 	StageTrans_NextStage,
+	StageTrans_Cutscene,
 	StageTrans_Reload,
 	StageTrans_Disconnect,
 } StageTrans;
