@@ -5,6 +5,9 @@ include iso/modern/modern.mk
 all: \
 	iso/music/freakyMenu/freakyMenu.mus \
 	iso/music/breakfast/breakfast.mus \
+	iso/music/stayfunky/stayfunky.mus \
+	iso/music/lunch/lunch.mus \
+	iso/music/scary/scary.mus \
 	iso/music/breakfast-pico/breakfast-pico.mus \
 	iso/music/breakfast-pixel/breakfast-pixel.mus \
 	iso/music/gameover/gameover.mus \

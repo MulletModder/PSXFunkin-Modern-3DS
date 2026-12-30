@@ -57,6 +57,8 @@ STAGES = {
  'mallXmasErect': [('back', 1.0, 1, 1, ['snowUnder', 'fgSnow']), ('back', .9, 2, 1, ['fog', 'bottomBoppers']), ('back', .35, 1, 1, ['bgEscalator', 'christmasTree']), ('back', .25, 1, 1, ['bgWalls', 'upperBoppers'])],
  'mallEvil': [('back', 1.0, 1, 1, ['evilSnow']), ('back', .2, 2, 1, ['bg', 'evilTree'])],
  'schoolErect': [('back', 1.0, 2, 1, ['street', 'treesFG', 'treesBG']), ('back', .75, 1, 1, ['school']), ('back', .4, 1, 1, ['sky', 'backTrees'])],
+ 'school': [('back', 1.0, 2, 1, ['street', 'treesFG', 'treesBG']), ('back', .75, 1, 1, ['school']), ('back', .4, 1, 1, ['sky', 'backTrees'])],   # only for talk.py
+ 'schoolEvil': [('back', 1.0, 2, 1, ['street']), ('back', .75, 1, 1, ['school']), ('back', .5, 1, 1, ['backTrees'])],
  'schoolEvilErect': [('back', 1.0, 2, 1, ['evilstreet']), ('back', .75, 1, 1, ['school', 'backspike']), ('back', .5, 1, 1, ['backspikes'])],
  'tankmanBattlefield': [('mid', 1.0, 1, 1, ['tankBricks']), ('back', 1.0, 2, 1, ['tankGround']), ('back', .4, 1, 1, ['ruins', 'smokeLeft', 'smokeRight', 'watchtower']), ('back', .2, 2, 1, ['tankSky', 'mountains', 'buildings'])],
  'tankmanBattlefieldErect': [('mid', 1.0, 1, 1, ['tankBricks']), ('back', 1.0, 2, 2, ['bg', 'sniper', 'guy'])],

@@ -159,5 +159,22 @@ SECTIONS {
 			. = ALIGN(4);
 			__movie_end = .;
 		}
+		.talk
+		{
+			. = . + 2;
+			KEEP(src/talk/*.o(.text))
+			__talk_ctor = .;
+			KEEP(src/talk/*.o(.text.startup._GLOBAL__*))
+			KEEP(src/talk/*.o(.text.*))
+			KEEP(src/talk/*.o(.rodata*))
+			KEEP(src/talk/*.o(.sdata*))
+			KEEP(src/talk/*.o(.data*))
+			KEEP(src/talk/*.o(.sbss*))
+			KEEP(src/talk/*.o(.bss*))
+			KEEP(src/talk/*.o(.ctors))
+			
+			. = ALIGN(4);
+			__talk_end = .;
+		}
 	}
 }

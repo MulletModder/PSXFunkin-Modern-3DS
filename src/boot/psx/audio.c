@@ -568,13 +568,15 @@ void Audio_LoadSfx(const u32 *data)
 
 void Audio_PlaySfx(u8 i)
 {
-	volatile Audio_SPUChannel *channel = &SPU_CHANNELS[SFX_CHANNEL];
+	//The third sound of a file has a voice of its own, so that the others don't end it
+	u8 voice = (i >= 2) ? (SFX_CHANNEL - 1) : SFX_CHANNEL;
+	volatile Audio_SPUChannel *channel = &SPU_CHANNELS[voice];
 	channel->vol_left   = 0x3FFF;
 	channel->vol_right  = 0x3FFF;
 	channel->addr       = SPU_RAM_ADDR(SFX_START_ADDR + sfx_start[1 + i]);
 	channel->freq       = SFX_SAMPLE_RATE;
 	channel->adsr_param = 0x9FC080FF;
-	SPU_KEY_ON = 1 << SFX_CHANNEL;
+	SPU_KEY_ON = 1 << voice;
 }
 
 fixed_t Audio_GetTime(void)

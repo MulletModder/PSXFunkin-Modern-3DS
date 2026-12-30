@@ -136,6 +136,15 @@ static u8 Freeplay_Diff(void)
 	return (diffs & 0x07) ? StageDiff_Hard : StageDiff_Erect;
 }
 
+static void Freeplay_Music(void)
+{
+	//Each page has its own music
+	Audio_LoadMus((fp.page == Page_Select) ? "\\MENU\\SELECT.MUS;1" : "\\MENU\\MENU.MUS;1");
+	Audio_PlayMus(true);
+	Audio_SetVolume(0, 0x3FFF, 0x0000);
+	Audio_SetVolume(1, 0x0000, 0x3FFF);
+}
+
 static void Freeplay_Enter(void)
 {
 	//Get this character's songs
@@ -465,16 +474,13 @@ void Freeplay_Load2(void)
 	Freeplay_Enter();
 	
 	//Play menu music
-	Audio_LoadMus("\\MENU\\MENU.MUS;1");
-	Audio_PlayMus(true);
-	Audio_SetVolume(0, 0x3FFF, 0x0000);
-	Audio_SetVolume(1, 0x0000, 0x3FFF);
+	Freeplay_Music();
 }
 
 void Freeplay_Tick(void)
 {
 	//Get song position
-	fp.step = Audio_GetTime() / FIXED_DEC(15, 102);
+	fp.step = Audio_GetTime() / ((fp.page == Page_Select) ? FIXED_DEC(15, 90) : FIXED_DEC(15, 102));
 	
 	//Start transition once the characters are done
 	if (fp.wait > 0 && (fp.wait -= timer_dt) <= 0)
@@ -494,6 +500,7 @@ void Freeplay_Tick(void)
 					Select_Enter();
 				else
 					Freeplay_Enter();
+				Freeplay_Music();
 				break;
 			case Next_Stage:
 			{
