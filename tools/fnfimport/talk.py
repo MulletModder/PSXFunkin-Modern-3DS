@@ -77,7 +77,7 @@ def build(name):
             who[k] = len(anims); anims.append((f, 60 / (a.get('frameRate') or 24)))
         t = ''
         for i, x in enumerate(e['text']):
-            fl = (L_APPEND if i else 0) | (L_CLICK if e['box'] == 'roses' and lines else 0); n = t + x; rows = '\n'.join(wrap(n, 200)); 
+            fl = (L_APPEND if i else 0) | (L_CLICK if e['box'] == 'roses' and lines else 0); n = t + x; rows = '\n'.join(wrap(n, 214)); 
             if e['speaker'] == 'senpai-bwuh' and not mute: fl |= L_MUTE; mute = True
             if e['speaker'] == 'senpai' and mute: fl |= L_MUSIC; mute = False
             lines.append((who[k], names[e['boxAnimation']], fl, len(t), rows)); t = n
