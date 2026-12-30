@@ -167,7 +167,12 @@ int main(int argc, char *argv[])
 		mus_channels.push_back(channel);
 	}
 	
-	//Read data
+	//Read data: the chunk that the music goes back to at its end
+	size_t loop = 0;
+	std::string word;
+	while (stream_txt >> word)
+		if (word == "loop")
+			stream_txt >> loop;
 	
 	//Close txt file
 	stream_txt.close();
@@ -183,6 +188,8 @@ int main(int argc, char *argv[])
 	//Write meta header
 	uint8_t header[2048] = {};
 	header[0] = mus_channels.size();
+	uint32_t loop_sector = loop * CHUNK_SECTORS * mus_channels.size();
+	memcpy(header + 4, &loop_sector, 4);
 	
 	stream_mus.write((const char*)header, 2048);
 	

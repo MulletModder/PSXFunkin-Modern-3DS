@@ -10,6 +10,14 @@ all: \
 	iso/music/scary/scary.mus \
 	iso/music/breakfast-pico/breakfast-pico.mus \
 	iso/music/breakfast-pixel/breakfast-pixel.mus \
+	iso/music/resultsEXCELLENT/resultsEXCELLENT.mus \
+	iso/music/resultsNORMAL/resultsNORMAL.mus \
+	iso/music/resultsPERFECT/resultsPERFECT.mus \
+	iso/music/resultsSHIT/resultsSHIT.mus \
+	iso/music/resultsEXCELLENT-pico/resultsEXCELLENT-pico.mus \
+	iso/music/resultsNORMAL-pico/resultsNORMAL-pico.mus \
+	iso/music/resultsPERFECT-pico/resultsPERFECT-pico.mus \
+	iso/music/resultsSHIT-pico/resultsSHIT-pico.mus \
 	iso/music/gameover/gameover.mus \
 	iso/music/gameover-pico/gameover-pico.mus \
 	iso/music/gameover-bfp/gameover-bfp.mus \

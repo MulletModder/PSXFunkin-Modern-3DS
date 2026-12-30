@@ -9,12 +9,15 @@
 
 #include "main.h"
 #include "loadscr.h"
+#include "result.h"
 
 //Menu functions
 void Menu_Load2(MenuPage page);
 
 void Menu_Load(MenuPage page)
 {
+	Result_Clear();
+	
 	//Freeplay has its own overlay
 	if (page == MenuPage_Freeplay)
 	{

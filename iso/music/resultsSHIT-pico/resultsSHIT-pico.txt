@@ -1,0 +1,4 @@
+2
+"results.wav" 1.0 0.0
+"results.wav" 0.0 1.0
+loop 0
