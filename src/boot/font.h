@@ -26,6 +26,7 @@ typedef struct FontData
 	void (*draw)(struct FontData *this, const char *text, s32 x, s32 y, FontAlign align);
 	
 	Gfx_Tex tex;
+	u8 v; //Where the font starts in its texture page
 } FontData;
 
 //Font functions

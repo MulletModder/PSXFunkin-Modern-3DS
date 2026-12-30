@@ -318,7 +318,8 @@ static void Modern_DrawLayers(u8 where)
 		{
 			for (u8 c = 0; c < layer->cols; c++, tex++)
 			{
-				RECT_FIXED dst = {x + c * layer->w, y + r * layer->h, layer->w, layer->h};
+				//Pages reach a pixel under the next one, so that rounding never leaves a gap
+				RECT_FIXED dst = {x + c * layer->w, y + r * layer->h, layer->w + ((c + 1 < layer->cols) ? FIXED_UNIT : 0), layer->h + ((r + 1 < layer->rows) ? FIXED_UNIT : 0)};
 				if (FIXED_MUL(dst.x, zoom) < FIXED_DEC(SCREEN_WIDTH2,1) && FIXED_MUL(dst.x + dst.w, zoom) > FIXED_DEC(-SCREEN_WIDTH2,1) &&
 				    FIXED_MUL(dst.y, zoom) < FIXED_DEC(SCREEN_HEIGHT2,1) && FIXED_MUL(dst.y + dst.h, zoom) > FIXED_DEC(-SCREEN_HEIGHT2,1))
 					Stage_DrawTex(tex, &src, &dst, zoom);

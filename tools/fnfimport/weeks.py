@@ -104,8 +104,11 @@ def build(week):
     sn, pl, gf, op, songs, var = WEEKS[week]; out = f'{ISO}/modern/{week}'; os.makedirs(out, exist_ok=True); log = []
     st = json.load(open(f'{A}/data/stages/{sn}.json', encoding='utf-8-sig')); st['name'] = sn[0].upper() + sn[1:]; P = {p.get('name'): p for p in st['props']}; C = st['characters']; z = st.get('cameraZoom') or 1
     c = {k: Char(A, i, k == 'bf') for k, i in (('bf', pl), ('dad', op), ('gf', gf))}
+    if sn == 'phillyBlazin':   # both fighters were drawn around one point, where their fists meet the other one
+        o = {k: c[k].draw('idle', 0, C[k]['position'], C[k]['scale']) for k in ('bf', 'dad')}; r = {k: c[k].src('idle')[0].a.frame(0) for k in o}
+        d = [o['dad'][i] - r['dad'][i] * o['dad'][3] - o['bf'][i] + r['bf'][i] * o['bf'][3] for i in (1, 2)]; print('Pico moved by', d); C['bf']['position'] = [C['bf']['position'][i] + d[i] for i in (0, 1)]
     X0, Y0 = C['gf']['position']; foc = {k: c[k].focus(C[k]['position'], C[k].get('cameraOffsets') or [0, 0], C[k].get('scale') or 1) for k in ('bf', 'dad')}
-    if sn == 'phillyBlazin': foc['bf'] = foc['dad'] = (640 + 713 - 0, 1125 - 330)
+    if sn == 'phillyBlazin': foc['bf'] = foc['dad'] = (640 + 713 + 110, 1125 - 330)
     if sn == 'phillyBlazin': X0, Y0 = foc['bf']
     cam = [(foc['bf'][i] + foc['dad'][i]) / 2 for i in (0, 1)]; R = [abs(foc['bf'][i] - foc['dad'][i]) / 2 + 25 for i in (0, 1)]
     HX, HY = 640 / z / .88 + 10, 480 / z / .88 + 10   # the console's screen is taller than the game's

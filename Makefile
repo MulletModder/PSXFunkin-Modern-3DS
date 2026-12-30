@@ -12,6 +12,7 @@ SRCS = src/boot/main.c \
        src/boot/menu.c \
        src/boot/stage.c \
        src/boot/death.c \
+       src/boot/pause.c \
        src/boot/psx/psx.c \
        src/boot/psx/io.c \
        src/boot/psx/gfx.c \
@@ -48,6 +49,7 @@ include mips/common.mk
 include iso/modern/modern.mk
 
 all: \
+	iso/pause/font.bin \
 	iso/menu/menu.exe \
 	iso/freeplay/freeplay.exe \
 	iso/week1/week1.exe \
@@ -59,6 +61,12 @@ all: \
 
 iso/%.exe:
 	tools/funkinexepak/funkinexepak $@ $^
+
+#Both fonts, the second one starts at sector 8
+iso/pause/font.bin: iso/font/bold.tim iso/font/arial.tim
+	mkdir -p iso/pause
+	cp iso/font/bold.tim $@
+	dd if=iso/font/arial.tim of=$@ bs=2048 seek=8 conv=notrunc status=none
 
 iso/menu/menu.exe: Overlay.menu iso/menu/back.tim iso/menu/ng.tim iso/menu/story.tim iso/menu/title.tim iso/font/bold.tim iso/font/arial.tim
 iso/week1/week1.exe: Overlay.week1 iso/stage/hud0.tim iso/week1/hud1.tim iso/week1/back0.tim iso/week1/back1.tim

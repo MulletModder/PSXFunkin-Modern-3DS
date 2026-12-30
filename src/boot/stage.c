@@ -1153,6 +1153,9 @@ void Stage_Load(StageId id, StageDiff difficulty, boolean story)
 	//Initialize stage according to mode
 	stage.note_swap = (stage.mode == StageMode_Swap) ? NOTE_FLAG_OPPONENT : 0;
 	
+	//Load pause menu
+	Pause_Load();
+	
 	//Load music
 	stage.note_scroll = 0;
 	Stage_LoadMusic();
@@ -1252,16 +1255,15 @@ void Stage_Tick(void)
 	else
 	#endif
 	{
-		//Return to menu when start is pressed (the game over screen has its own controls)
-		if ((pad_state.press & PAD_START) && stage.state == StageState_Play)
-		{
-			stage.trans = StageTrans_Menu;
-			Trans_Start();
-		}
+		//Pause when start is pressed (the game over screen has its own controls)
+		if ((pad_state.press & PAD_START) && stage.state == StageState_Play && Trans_Idle() && (stage.note_scroll < 0 || Audio_IsPlaying()))
+			if (!Pause_Active())
+				Pause_Start();
 	}
 	
 	if (Trans_Tick())
 	{
+		Pause_Leave();
 		switch (stage.trans)
 		{
 			case StageTrans_NextStage:
@@ -1342,9 +1344,16 @@ void Stage_Tick(void)
 		}
 	}
 	
+	//The pause menu is drawn over the last frame
+	if (Pause_Tick())
+		return;
+	
 	//Check if player has died
-	if (stage.state == StageState_Play && stage.mode < StageMode_2P && stage.player_state[0].health <= 0 && Trans_Idle())
+	if (!Pause_Practice() && stage.state == StageState_Play && stage.mode < StageMode_2P && stage.player_state[0].health <= 0 && Trans_Idle())
+	{
+		Pause_Died();
 		Death_Start();
+	}
 	
 	switch (stage.state)
 	{

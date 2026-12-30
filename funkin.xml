@@ -75,6 +75,14 @@
 				<file name = "week6_3.mus" type = "data" source = "iso/music/thorns/thorns.mus"/>
 			</dir>
 			
+			<!-- Pause menu -->
+			<dir name = "pause">
+				<file name = "font.bin" type = "data" source = "iso/pause/font.bin"/>
+				<file name = "bf.mus" type = "data" source = "iso/music/breakfast/breakfast.mus"/>
+				<file name = "pico.mus" type = "data" source = "iso/music/breakfast-pico/breakfast-pico.mus"/>
+				<file name = "pixel.mus" type = "data" source = "iso/music/breakfast-pixel/breakfast-pixel.mus"/>
+			</dir>
+
 			<!-- Weekend 1 assets -->
 			<!-- Game over: animations, sounds and music -->
 			<dir name = "death">

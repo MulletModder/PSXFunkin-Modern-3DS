@@ -16,6 +16,8 @@
 DISPENV disp[2];
 DRAWENV draw[2];
 u8 db;
+static u8 env; //Which half of the screen is next
+static boolean held; //Keep showing the last frame, with new frames on top
 
 static u32 ot[2][OTLEN];    //Ordering table length
 static u8 pribuff[2][32768]; //Primitive buffer
@@ -64,7 +66,7 @@ void Gfx_Init(void)
 	
 	//Initialize drawing state
 	nextpri = pribuff[0];
-	db = 0;
+	db = env = 0;
 	Gfx_Flip();
 	Gfx_Flip();
 }
@@ -81,20 +83,38 @@ void Gfx_Flip(void)
 	VSync(0);
 	
 	//Apply environments
-	PutDispEnv(&disp[db]);
-	PutDrawEnv(&draw[db]);
+	PutDispEnv(&disp[env]);
+	PutDrawEnv(&draw[env]);
+	env ^= 1;
 	
 	//Enable display
 	SetDispMask(1);
 	
 	//Draw screen
-	DrawOTag(ot[db] + OTLEN - 1);
-	FntFlush(-1);
+	if (held)
+	{
+		//The last frame again, and then this one on top. This one is always built
+		//in the same buffer, so it has to be done before the next one begins.
+		DrawOTag(ot[db ^ 1] + OTLEN - 1);
+		DrawOTag(ot[db] + OTLEN - 1);
+		FntFlush(-1);
+		DrawSync(0);
+	}
+	else
+	{
+		DrawOTag(ot[db] + OTLEN - 1);
+		FntFlush(-1);
+		db ^= 1;
+	}
 	
-	//Flip buffers
-	db ^= 1;
+	//Start the next frame
 	nextpri = pribuff[db];
 	ClearOTagR(ot[db], OTLEN);
+}
+
+void Gfx_Hold(boolean hold)
+{
+	held = hold;
 }
 
 void Gfx_SetClear(u8 r, u8 g, u8 b)

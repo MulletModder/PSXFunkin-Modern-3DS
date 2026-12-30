@@ -43,7 +43,7 @@ void Font_Bold_DrawCol(struct FontData *this, const char *text, s32 x, s32 y, Fo
 		//Draw character
 		if ((c -= 'A') <= 'z' - 'A') //Lower-case will show inverted colours
 		{
-			RECT src = {((c & 0x7) * 28) + ((((v0 >> (c & 0x1F)) & 1) ^ v1) * 14), (c & ~0x7) << 1, 14, 16};
+			RECT src = {((c & 0x7) * 28) + ((((v0 >> (c & 0x1F)) & 1) ^ v1) * 14), this->v + ((c & ~0x7) << 1), 14, 16};
 			Gfx_BlitTexCol(&this->tex, &src, x, y, r, g, b);
 			v0 ^= 1 << (c & 0x1F);
 		}
@@ -99,7 +99,7 @@ void Font_Arial_DrawCol(struct FontData *this, const char *text, s32 x, s32 y, F
 			continue;
 		
 		//Draw character
-		RECT src = {font_arialmap[c].ix, font_arialmap[c].iy, font_arialmap[c].iw, font_arialmap[c].ih};
+		RECT src = {font_arialmap[c].ix, this->v + font_arialmap[c].iy, font_arialmap[c].iw, font_arialmap[c].ih};
 		Gfx_BlitTexCol(&this->tex, &src, x + font_arialmap[c].gx, y + font_arialmap[c].gy, r, g, b);
 		
 		//Increment X
@@ -121,6 +121,7 @@ void FontData_Bold(FontData *this, IO_Data tex)
 	this->get_width = Font_Bold_GetWidth;
 	this->draw_col = Font_Bold_DrawCol;
 	this->draw = Font_Draw;
+	this->v = 0;
 }
 
 void FontData_Arial(FontData *this, IO_Data tex)
@@ -130,4 +131,5 @@ void FontData_Arial(FontData *this, IO_Data tex)
 	this->get_width = Font_Arial_GetWidth;
 	this->draw_col = Font_Arial_DrawCol;
 	this->draw = Font_Draw;
+	this->v = 0;
 }

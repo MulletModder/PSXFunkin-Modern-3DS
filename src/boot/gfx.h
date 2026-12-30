@@ -44,6 +44,7 @@ typedef struct
 void Gfx_Init(void);
 void Gfx_Quit(void);
 void Gfx_Flip(void);
+void Gfx_Hold(boolean hold); //Keeps the last frame as the background of the next ones
 void Gfx_SetClear(u8 r, u8 g, u8 b);
 void Gfx_EnableClear(void);
 void Gfx_DisableClear(void);
