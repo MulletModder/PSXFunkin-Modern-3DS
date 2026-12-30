@@ -502,9 +502,7 @@ void Freeplay_Tick(void)
 				return;
 			}
 			case Next_Menu:
-				LoadScr_Start();
-				Menu_Load(MenuPage_Main);
-				LoadScr_End();
+				Menu_LoadLater(MenuPage_Main);
 				return;
 			default:
 				break;

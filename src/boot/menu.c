@@ -8,6 +8,7 @@
 #include "freeplay/freeplay.h"
 
 #include "main.h"
+#include "loadscr.h"
 
 //Menu functions
 void Menu_Load2(MenuPage page);
@@ -25,4 +26,24 @@ void Menu_Load(MenuPage page)
 	Overlay_Load("\\MENU\\MENU.EXE;1");
 	Menu_Load2(page);
 	gameloop = GameLoop_Menu;
+}
+
+//An overlay can't load another one over itself, so it asks the main loop to do it
+static MenuPage menu_later;
+static boolean menu_later_set;
+
+void Menu_LoadLater(MenuPage page)
+{
+	menu_later = page;
+	menu_later_set = true;
+}
+
+void Menu_CheckLater(void)
+{
+	if (!menu_later_set)
+		return;
+	menu_later_set = false;
+	LoadScr_Start();
+	Menu_Load(menu_later);
+	LoadScr_End();
 }

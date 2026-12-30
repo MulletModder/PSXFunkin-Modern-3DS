@@ -824,9 +824,7 @@ void Menu_Tick(void)
 		{
 			//Freeplay is its own program
 			Menu_Unload();
-			LoadScr_Start();
-			Menu_Load(MenuPage_Freeplay);
-			LoadScr_End();
+			Menu_LoadLater(MenuPage_Freeplay);
 			return;
 		}
 		case MenuPage_Mods:

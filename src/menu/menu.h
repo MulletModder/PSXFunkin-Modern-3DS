@@ -36,6 +36,8 @@ typedef enum
 
 //Menu functions
 void Menu_Load(MenuPage page);
+void Menu_LoadLater(MenuPage page);
+void Menu_CheckLater(void);
 void Menu_Unload();
 void Menu_ToStage(StageId id, StageDiff diff, boolean story);
 void Menu_Tick();

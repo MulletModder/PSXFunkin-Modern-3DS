@@ -154,6 +154,7 @@ int main(int argc, char **argv)
 				Freeplay_Tick();
 				break;
 		}
+		Menu_CheckLater();
 		
 		//Flip gfx buffers
 		Gfx_Flip();
