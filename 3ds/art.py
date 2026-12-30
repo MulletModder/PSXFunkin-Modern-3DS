@@ -11,12 +11,12 @@ i=Image.new('RGBA',(48,48),(249,207,81,255)); i.alpha_composite(fit(ic('pico'),4
 def screen(name,title,lines):
     im=Image.new('RGBA',(320,240)); d=ImageDraw.Draw(im)
     for y in range(240): d.line((0,y,320,y),fill=(34+y//9,18+y//20,52+y//5,255))
-    l=fit(logo,96); im.alpha_composite(l,(160-l.width//2,6)); y=116
+    l=fit(logo,96); im.alpha_composite(l,(160-l.width//2,6)); y=114
     d.text((160,y),title,font=ImageFont.truetype(F,15),fill=(255,205,70),anchor='mm'); y+=23
-    for t in lines: d.text((160,y),t,font=ImageFont.truetype(F,12),fill='white',anchor='mm'); y+=20
+    for t in lines: d.text((160,y),t,font=ImageFont.truetype(F,12),fill='white',anchor='mm'); y+=18
     im=im.convert('RGB'); im.save(f'build/{name}.png')
     a=np.asarray(im).astype(np.uint16); v=((a[...,0]>>3)<<11)|((a[...,1]>>2)<<5)|(a[...,2]>>3)
     v[::-1].T.astype('<u2').tofile(f'romfs/{name}.bin')
-screen('bottom','Funkin PSX',['Notes: + Control Pad or A B X Y','B or START: choose      A: back','SELECT in Freeplay: characters','HOME: leave the game','Runs on PCSX ReARMed (GPL)'])
+screen('bottom','Funkin PSX',['Notes: + Control Pad or A B X Y','B or START: choose      A: back','START: pause, or skip a cutscene','SELECT in Freeplay: characters','HOME: leave the game','Runs on PCSX ReARMed (GPL)'])
 screen('nosound','No sound: one step is missing',['Hold L, press Down and SELECT together,','then Miscellaneous options >','Dump DSP firmware.','Then start this game again.'])
 screen('error','The game could not start',['Press START to close.','Please send the file','/3ds/FunkinPSX/log.txt','from the SD card.'])

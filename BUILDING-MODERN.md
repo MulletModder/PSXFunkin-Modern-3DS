@@ -17,7 +17,14 @@ PREVIEW is any folder for pictures to check the result with.
     python3 tools/fnfimport/deaths.py     ASSETS iso PREVIEW
     python3 tools/fnfimport/weeks.py      ASSETS LOOSE iso src --preview PREVIEW
 
-The pictures, characters and charts are already here. Only the music has to be made again (weeks.py), because it's too large.
+    python3 tools/fnfimport/movies.py     VIDEOS iso
+    PSXAVENC=path/to/psxavenc python3 tools/fnfimport/scenes.py ASSETS VIDEOS iso
+    python3 tools/fnfimport/talk.py       ASSETS iso
+
+VIDEOS is the game's `assets/videos/videos`. The last three make the cutscenes: movies.py converts the videos, scenes.py draws the
+scenes that play on the stage as videos, and talk.py packs the week 6 dialogue. movies.py and scenes.py need [psxavenc](https://github.com/WonderfulToolchain/psxavenc).
+
+The pictures, characters and charts are already here. Only the music (weeks.py) and the videos in `iso/cutscene` (movies.py, scenes.py) have to be made again, because they're too large.
 `weeks.py ... W1P` makes one week, `--no-audio` leaves the music alone. The table at the top of weeks.py lists every week,
 with its stage, characters and songs. The song list in Freeplay comes from there too.
 
@@ -36,3 +43,5 @@ with its stage, characters and songs. The song list in Freeplay comes from there
 - `src/boot/modchar.c`: characters with one packed texture per frame (`.chr`, made by chr.py).
 - `src/freeplay/freeplay.c`: Freeplay and character select.
 - `src/boot/death.c`: game over.
+- `src/boot/cutscene.c`: plays videos, and the table of what comes before and after each song.
+- `src/talk/talk.c`: the week 6 dialogue.

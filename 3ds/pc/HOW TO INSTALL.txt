@@ -1,23 +1,25 @@
 FUNKIN PSX FOR 3DS
 
-You need about 1.3 GB free on the PC and about 700 MB free on the 3DS's SD card.
+You need about 2.5 GB free on the PC and about 850 MB free on the 3DS's SD card.
 
 INSTALL WITH THE QR CODE
-1. Extract this whole zip into a folder on your PC.
+1. The app comes in two zips. Extract both into the same place on your PC, so
+   that both halves end up in one folder, FunkinPSX-3DS-QR-install.
 2. Double-click "Show QR code". If Windows warns about the file, choose Run.
    If Windows asks about the network, choose Allow.
 3. Your browser shows a QR code. On the 3DS, on the same Wi-Fi:
    FBI > Remote Install > Scan QR Code, then press A.
-4. Keep the black window open until FBI is done (612 MB, so it can take a while).
+4. Keep the black window open until FBI is done (752 MB, so it can take a while).
 
 INSTALL FROM THE SD CARD INSTEAD
-Copy FunkinPSX.cia to the 3DS's SD card. In FBI open SD, pick the file,
+Start "Show QR code" once, so that the two halves become FunkinPSX.cia.
+Then copy FunkinPSX.cia to the 3DS's SD card. In FBI open SD, pick the file,
 then Install CIA.
 
 CONTROLS
 Notes: + Control Pad or A B X Y. B or START chooses, A goes back.
-SELECT in Freeplay opens the character select. START in a song
-returns to the menu. HOME leaves the game.
+SELECT in Freeplay opens the character select. START pauses a
+song and skips a cutscene. HOME leaves the game.
 
 IF SOMETHING GOES WRONG
 No sound: hold L and press Down + SELECT, then Miscellaneous options >

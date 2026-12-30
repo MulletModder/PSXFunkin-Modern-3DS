@@ -3,8 +3,26 @@
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $MyInvocation.MyCommand.Path
 $cia = Join-Path (Split-Path -Parent $root) 'FunkinPSX.cia'
+# The app comes in two zips, half in each. The first start puts the halves together.
+$one = "$cia.part1"; $two = "$cia.part2"
+if ((Test-Path -LiteralPath $one) -and (Test-Path -LiteralPath $two)) {
+    Write-Host 'Putting the two halves of the app together. This takes a moment...'
+    $out = [IO.File]::Open($one, 'Open', 'ReadWrite')
+    try {
+        # part 2 starts at this place, also when an earlier try was cut off
+        $out.SetLength(419430400); $null = $out.Seek(0, 'End')
+        $in = [IO.File]::OpenRead($two)
+        try { $in.CopyTo($out, 4194304) } finally { $in.Close() }
+    } finally { $out.Close() }
+    if (Test-Path -LiteralPath $cia) { Remove-Item -LiteralPath $cia }
+    Move-Item -LiteralPath $one -Destination $cia
+    Remove-Item -LiteralPath $two
+} elseif ((Test-Path -LiteralPath $one) -or (Test-Path -LiteralPath $two)) {
+    Write-Host 'One half of the app is missing. Extract both zips into the same folder, then start this again.'
+    exit 1
+}
 if (-not (Test-Path -LiteralPath $cia)) {
-    Write-Host 'FunkinPSX.cia is missing. Extract the whole zip first, then start this again.'
+    Write-Host 'FunkinPSX.cia is missing. Extract both zips into the same folder first, then start this again.'
     exit 1
 }
 # The address this PC uses on the home network (this sends no data)

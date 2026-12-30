@@ -11,6 +11,8 @@ The current version of Friday Night Funkin' (0.8), rebuilt for the first PlaySta
 - Play as Boyfriend or Pico, each with their own songs
 - Character select and Freeplay like the real game, with the DJ and song capsules
 - Nene and Otis on the A-Bot, with bars that move to the music
+- Pause menu with the game's own pause music, difficulty change and practice mode
+- Cutscenes: the game's videos, the scenes on the stage and the week 6 dialogue
 - Game over screens, with Pico's own animation
 - Story Mode for every week
 
@@ -25,6 +27,8 @@ The current version of Friday Night Funkin' (0.8), rebuilt for the first PlaySta
 | <img src="docs/mall.png" width="260" alt="Pico against the parents in the mall"> | <img src="docs/school.png" width="260" alt="Pixel Pico at the school"> | <img src="docs/tank.png" width="260" alt="Pico against Tankman, with Otis on the A-Bot"> |
 | **Darnell** | **Blazin'** | **Game over** |
 | <img src="docs/darnell.png" width="260" alt="Pico against Darnell on the street"> | <img src="docs/blazin.png" width="260" alt="Pico and Darnell fighting"> | <img src="docs/game-over.png" width="260" alt="Pico's game over screen"> |
+| **Pause menu** | **Week 6 dialogue** | **Cutscenes** |
+| <img src="docs/pause.png" width="260" alt="The pause menu over Bopeebo"> | <img src="docs/dialogue.png" width="260" alt="Senpai says: Not bad for an ugly worm"> | <img src="docs/cutscene.png" width="260" alt="Darnell with a spray can in the Weekend 1 cutscene"> |
 
 The pictures come from a PS1 emulator.
 
@@ -32,15 +36,15 @@ The pictures come from a PS1 emulator.
 
 You need a New 3DS with FBI, and a PC on the same Wi-Fi.
 
-1. Extract `FunkinPSX-3DS-QR-install.zip` on the PC.
+1. Extract both zips, `FunkinPSX-3DS-QR-install-part1.zip` and `-part2.zip`, into the same place on the PC.
 2. Double-click **Show QR code**.
 3. On the 3DS, open FBI, choose **Remote Install**, then **Scan QR Code**.
 
-The QR code is made on your PC and points to your PC. There's no fixed code on this page because the 3DS can't sign in to a private repo. The app is 612 MB, too large for the files here, so the zip is kept outside the repo.
+The QR code is made on your PC and points to your PC. There's no fixed code on this page because the 3DS can't sign in to a private repo. The app is 752 MB, too large for the files here, so the zips are kept outside the repo.
 
 ## Play the PS1 disc
 
-Open `PSXFunkin.cue` from `PSXFunkin-Modern-disc.zip` in a PS1 emulator.
+Extract both `PSXFunkin-Modern-disc` zips into the same folder, double-click **Join disc** once, and open `PSXFunkin.cue` in a PS1 emulator.
 
 ## Controls
 
@@ -50,7 +54,8 @@ Open `PSXFunkin.cue` from `PSXFunkin-Modern-disc.zip` in a PS1 emulator.
 | Choose | Cross or Start | B or START |
 | Back | Circle | A |
 | Change character in Freeplay | Triangle or Select | X or SELECT |
-| Leave a song | Start | START |
+| Pause a song, skip a cutscene | Start | START |
+| Next line in a dialogue | Cross or Circle | B or A |
 
 ## Songs
 
@@ -87,10 +92,11 @@ Erect columns have both Erect and Nightmare.
 
 ## What's tested
 
-- All 44 new song versions played to the end in a PS1 emulator (PCSX ReARMed), before the last graphics touch-ups. The start of every new week was checked again after them.
-- The 3DS app went from the title screen to a song in a 3DS emulator (Azahar), at 60 frames per second.
+- All 44 new song versions played to the end with this version in a PS1 emulator (PCSX ReARMed), with every note hit.
+- Every cutscene and dialogue ran before or after its song in the same emulator, and Story Mode went through week 6 and the end of Weekend 1.
+- The 3DS app went from the title screen through the Ugh cutscene into the song in a 3DS emulator (Azahar).
 - Not tried yet: a real PS1 or 3DS, and 2-player mode.
-- Not in yet: cutscenes, rain, cars, mist, lightning and saved scores.
+- Not in yet: rain, cars, mist, lightning, saved scores, subtitles in the videos, and the rare version of the Pico scene where the cigarette explodes.
 
 ## Build it yourself
 
@@ -101,6 +107,7 @@ Erect columns have both Erect and Nightmare.
 
 - `src/modern/`: plays the new weeks.
 - `src/freeplay/`: Freeplay and character select.
+- `src/talk/`: the week 6 dialogue.
 - `src/boot/`: the engine, from PSXFunkin, with the new characters and game over.
 - `tools/fnfimport/`: turns the game's songs, characters and stages into PS1 files.
 - `3ds/`: the 3DS app and the QR code kit for the PC.
