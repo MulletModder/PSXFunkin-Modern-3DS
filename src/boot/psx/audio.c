@@ -72,6 +72,7 @@ typedef struct
 	
 	u32 cd_lba;
 	u32 cd_length;
+	u32 cd_loop; //Where the music goes on after its end
 	u32 cd_pos;
 	
 	//SPU state
@@ -141,7 +142,7 @@ void Audio_StreamIRQ_SPU(void)
 		if (audio_streamcontext.cd_pos >= audio_streamcontext.cd_length)
 		{
 			audio_streamcontext.timing_pos = 0;
-			audio_streamcontext.cd_pos = 0;
+			audio_streamcontext.cd_pos = audio_streamcontext.cd_loop;
 		}
 	}
 	else
@@ -288,6 +289,7 @@ void Audio_LoadMusFile(CdlFILE *file)
 	//Read header
 	IO_ReadSectors(CdPosToInt(&file->pos), 1, read_sector);
 	audio_streamcontext.channels = *((u8*)read_sector);
+	audio_streamcontext.cd_loop = read_sector[1];
 	audio_streamcontext.channel = 0;
 	audio_streamcontext.spu_base = BUFFER_START_ADDR;
 	
@@ -462,6 +464,7 @@ void Audio_PauseTick(void)
 			audio_streamcontext.spu_swap = 0;
 			audio_streamcontext.spu_pos = 0;
 			audio_streamcontext.loops = true;
+			audio_streamcontext.cd_loop = 0;
 			audio_streamcontext.cd_lba = CdPosToInt((CdlLOC*)&pause_file->pos) + 1;
 			audio_streamcontext.cd_length = ((pause_file->size + 2047) >> 11) - 1;
 			u32 chunks = audio_streamcontext.cd_length / (CHUNK_SIZE >> 11);

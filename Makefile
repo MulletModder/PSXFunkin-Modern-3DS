@@ -13,6 +13,7 @@ SRCS = src/boot/main.c \
        src/boot/stage.c \
        src/boot/death.c \
        src/boot/pause.c \
+       src/boot/result.c \
        src/boot/cutscene.c \
        src/boot/psx/psx.c \
        src/boot/psx/io.c \
@@ -35,6 +36,7 @@ SRCS = src/boot/main.c \
        src/movie/vlc.c \
        src/movie/vlcdec.s \
        src/talk/talk.c \
+       src/results/results.c \
        src/week1/week1.c \
        src/week2/week2.c \
        src/week3/week3.c \
@@ -43,7 +45,7 @@ SRCS = src/boot/main.c \
        mips/common/crt0/crt0.s
 
 OVERLAYSCRIPT  ?= overlay.ld
-OVERLAYSECTION ?= .menu .freeplay .week1 .week2 .week3 .week4 .week6 .modern .movie .talk
+OVERLAYSECTION ?= .menu .freeplay .week1 .week2 .week3 .week4 .week6 .modern .movie .talk .results
 
 CPPFLAGS += -Wall -Wextra -pedantic -Isrc/ -mno-check-zero-division
 #Open-source PSn00bSDK libraries (build them with mips/psn00b/build_libs.sh)
@@ -59,6 +61,7 @@ all: \
 	iso/freeplay/freeplay.exe \
 	iso/movie/movie.exe \
 	iso/talk/talk.exe \
+	iso/results/results.exe \
 	iso/week1/week1.exe \
 	iso/week2/week2.exe \
 	iso/week3/week3.exe \
@@ -78,6 +81,7 @@ iso/pause/font.bin: iso/font/bold.tim iso/font/arial.tim
 iso/menu/menu.exe: Overlay.menu iso/menu/back.tim iso/menu/ng.tim iso/menu/story.tim iso/menu/title.tim iso/font/bold.tim iso/font/arial.tim
 iso/movie/movie.exe: Overlay.movie
 iso/talk/talk.exe: Overlay.talk
+iso/results/results.exe: Overlay.results
 iso/week1/week1.exe: Overlay.week1 iso/stage/hud0.tim iso/week1/hud1.tim iso/week1/back0.tim iso/week1/back1.tim
 iso/week2/week2.exe: Overlay.week2 iso/stage/hud0.tim iso/week1/hud1.tim iso/week2/back0.tim iso/week2/back1.tim iso/week2/back2.tim
 iso/week3/week3.exe: Overlay.week3 iso/stage/hud0.tim iso/week1/hud1.tim iso/week3/back0.tim iso/week3/back1.tim iso/week3/back2.tim iso/week3/back3.tim iso/week3/back4.tim iso/week3/back5.tim

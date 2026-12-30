@@ -108,6 +108,30 @@
 				<file name = "rosesp.tlk" type = "data" source = "iso/talk/rosesp.tlk"/>
 			</dir>
 
+			<!-- Results screen, made by tools/fnfimport/results.py -->
+			<dir name = "results">
+				<file name = "results.exe" type = "data" source = "iso/results/results.exe"/>
+				<file name = "results.sfx" type = "data" source = "iso/results/results.sfx"/>
+				<file name = "common.res" type = "data" source = "iso/results/common.res"/>
+				<file name = "bfp.res" type = "data" source = "iso/results/bfp.res"/>
+				<file name = "bfe.res" type = "data" source = "iso/results/bfe.res"/>
+				<file name = "bfg.res" type = "data" source = "iso/results/bfg.res"/>
+				<file name = "bfo.res" type = "data" source = "iso/results/bfo.res"/>
+				<file name = "bfl.res" type = "data" source = "iso/results/bfl.res"/>
+				<file name = "pcp.res" type = "data" source = "iso/results/pcp.res"/>
+				<file name = "pcg.res" type = "data" source = "iso/results/pcg.res"/>
+				<file name = "pco.res" type = "data" source = "iso/results/pco.res"/>
+				<file name = "pcl.res" type = "data" source = "iso/results/pcl.res"/>
+				<file name = "bf0.mus" type = "data" source = "iso/music/resultsEXCELLENT/resultsEXCELLENT.mus"/>
+				<file name = "bf1.mus" type = "data" source = "iso/music/resultsNORMAL/resultsNORMAL.mus"/>
+				<file name = "bf2.mus" type = "data" source = "iso/music/resultsPERFECT/resultsPERFECT.mus"/>
+				<file name = "bf3.mus" type = "data" source = "iso/music/resultsSHIT/resultsSHIT.mus"/>
+				<file name = "pc0.mus" type = "data" source = "iso/music/resultsEXCELLENT-pico/resultsEXCELLENT-pico.mus"/>
+				<file name = "pc1.mus" type = "data" source = "iso/music/resultsNORMAL-pico/resultsNORMAL-pico.mus"/>
+				<file name = "pc2.mus" type = "data" source = "iso/music/resultsPERFECT-pico/resultsPERFECT-pico.mus"/>
+				<file name = "pc3.mus" type = "data" source = "iso/music/resultsSHIT-pico/resultsSHIT-pico.mus"/>
+			</dir>
+
 			<!-- Pause menu -->
 			<dir name = "pause">
 				<file name = "font.bin" type = "data" source = "iso/pause/font.bin"/>

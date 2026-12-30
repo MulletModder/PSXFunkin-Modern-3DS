@@ -190,6 +190,10 @@ typedef struct
 	s16 health;
 	u16 combo;
 	
+	//For the results screen
+	u16 hits[4]; //Sick, good, bad, shit
+	u16 missed, max_combo;
+	
 	boolean refresh_score;
 	s32 score, max_score;
 	char score_text[13];

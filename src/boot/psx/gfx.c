@@ -193,6 +193,18 @@ void Gfx_DrawRect(const RECT *rect, u8 r, u8 g, u8 b)
 	nextpri += sizeof(POLY_F4);
 }
 
+void Gfx_DrawRectArb(const POINT *p0, const POINT *p1, const POINT *p2, const POINT *p3, u8 r, u8 g, u8 b)
+{
+	//Add quad
+	POLY_F4 *quad = (POLY_F4*)nextpri;
+	setPolyF4(quad);
+	setXY4(quad, p0->x, p0->y, p1->x, p1->y, p2->x, p2->y, p3->x, p3->y);
+	setRGB0(quad, r, g, b);
+	
+	addPrim(ot[db], quad);
+	nextpri += sizeof(POLY_F4);
+}
+
 void Gfx_BlendRect(const RECT *rect, u8 r, u8 g, u8 b, u8 mode)
 {
 	//Add quad

@@ -13,12 +13,14 @@
 #include "main.h"
 #include "random.h"
 #include "cutscene.h"
+#include "pause.h"
 #include "network.h"
 
 #include "menu/menu.h"
 #include "trans.h"
 #include "loadscr.h"
 
+#include "result.h"
 #include "object/combo.h"
 #include "object/splash.h"
 
@@ -227,6 +229,8 @@ static u8 Stage_HitNote(PlayerState *this, u8 type, fixed_t offset)
 	else
 		hit_type = 0; //SICK
 	
+	this->hits[hit_type]++;
+	
 	if (stage.ghost && hit_type == 3)
 	{
 		//Miss combo
@@ -255,6 +259,8 @@ static u8 Stage_HitNote(PlayerState *this, u8 type, fixed_t offset)
 	
 	//Increment combo and score
 	this->combo++;
+	if (this->combo > this->max_combo)
+		this->max_combo = this->combo;
 	
 	static const s32 score_inc[] = {
 		35, //SICK
@@ -820,6 +826,8 @@ static void Stage_DrawNotes(void)
 					//Missed note
 					Stage_CutVocal();
 					Stage_MissNote(this);
+					if (!(note->type & NOTE_FLAG_SUSTAIN))
+						this->missed++;
 					if (note->anim != 0 && stage.note_hook != NULL)
 						stage.note_hook(note->anim, false);
 					this->health -= 475;
@@ -1071,6 +1079,7 @@ static void Stage_LoadState(void)
 {
 	//Initialize stage state
 	stage.flag = 0;
+	Result_Start();
 	
 	stage.gf_speed = 1 << 2;
 	
@@ -1093,6 +1102,8 @@ static void Stage_LoadState(void)
 		
 		stage.player_state[i].health = 10000;
 		stage.player_state[i].combo = 0;
+		memset(stage.player_state[i].hits, 0, sizeof(stage.player_state[i].hits));
+		stage.player_state[i].missed = stage.player_state[i].max_combo = 0;
 		
 		stage.player_state[i].refresh_score = false;
 		stage.player_state[i].score = 0;
@@ -1285,6 +1296,7 @@ void Stage_Tick(void)
 				}
 				else
 				{
+					Result_Show();
 					LoadScr_Start();
 					Menu_Load(stage.story ? MenuPage_Story : MenuPage_Freeplay);
 					LoadScr_End();
@@ -1317,6 +1329,7 @@ void Stage_Tick(void)
 			case StageTrans_Menu:
 				//Load appropriate menu
 				Stage_Unload();
+				Result_Show();
 				
 				LoadScr_Start();
 				#ifdef PSXF_NETWORK
@@ -1459,6 +1472,7 @@ void Stage_Tick(void)
 					next_scroll = ((fixed_t)stage.step_base << FIXED_SHIFT) + FIXED_MUL(stage.song_time - stage.time_base, stage.step_crochet);
 					
 					//Transition to menu or next song
+					Result_Song();
 					if (stage.next_load)
 					{
 						//Already on the way to a song in another overlay

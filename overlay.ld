@@ -176,5 +176,22 @@ SECTIONS {
 			. = ALIGN(4);
 			__talk_end = .;
 		}
+		.results
+		{
+			. = . + 2;
+			KEEP(src/results/*.o(.text))
+			__results_ctor = .;
+			KEEP(src/results/*.o(.text.startup._GLOBAL__*))
+			KEEP(src/results/*.o(.text.*))
+			KEEP(src/results/*.o(.rodata*))
+			KEEP(src/results/*.o(.sdata*))
+			KEEP(src/results/*.o(.data*))
+			KEEP(src/results/*.o(.sbss*))
+			KEEP(src/results/*.o(.bss*))
+			KEEP(src/results/*.o(.ctors))
+			
+			. = ALIGN(4);
+			__results_end = .;
+		}
 	}
 }
