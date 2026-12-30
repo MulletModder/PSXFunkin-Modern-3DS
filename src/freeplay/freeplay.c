@@ -359,7 +359,8 @@ static void Select_Tick(void)
 	//Draw nametag
 	if (player == Player_BF)
 	{
-		fp.font_bold.draw(&fp.font_bold, players[player].name, 318, 40, FontAlign_Right);
+		static const RECT tag_src = {100, 108, 126, 41};
+		Gfx_BlitTex(&fp.tex_sui, &tag_src, 252 - 63, 55 - 20);
 	}
 	else if (player == Player_Pico)
 	{
