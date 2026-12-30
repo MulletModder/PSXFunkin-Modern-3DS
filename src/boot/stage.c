@@ -190,6 +190,27 @@ static void Stage_GetSectionScroll(SectionScroll *scroll, Section *section)
 }
 
 //Note hit detection
+//Notes can have their own animation
+static u8 Stage_GetNoteAnim(Note *note)
+{
+	if (note->anim & NOTE_ANIM_HOOK)
+	{
+		if (stage.note_hook != NULL)
+			stage.note_hook(note->anim, true);
+		return NOTE_ANIM_NONE;
+	}
+	if (note->anim != 0)
+		return note->anim;
+	return note_anims[note->type & 0x3][(note->type & NOTE_FLAG_ALT_ANIM) != 0];
+}
+
+static void Stage_NoteAnim(PlayerState *this, Note *note)
+{
+	u8 anim = Stage_GetNoteAnim(note);
+	if (anim != NOTE_ANIM_NONE)
+		this->character->set_anim(this->character, anim);
+}
+
 static u8 Stage_HitNote(PlayerState *this, u8 type, fixed_t offset)
 {
 	//Get hit type
@@ -317,7 +338,7 @@ static void Stage_NoteCheck(PlayerState *this, u8 type)
 			//Hit the note
 			note->type |= NOTE_FLAG_HIT;
 			
-			this->character->set_anim(this->character, note_anims[type & 0x3][(note->type & NOTE_FLAG_ALT_ANIM) != 0]);
+			Stage_NoteAnim(this, note);
 			u8 hit_type = Stage_HitNote(this, type, stage.note_scroll - note_fp);
 			this->arrow_hitan[type & 0x3] = stage.step_time;
 			
@@ -454,7 +475,7 @@ static void Stage_SustainCheck(PlayerState *this, u8 type)
 		//Hit the note
 		note->type |= NOTE_FLAG_HIT;
 		
-		this->character->set_anim(this->character, note_anims[type & 0x3][(note->type & NOTE_FLAG_ALT_ANIM) != 0]);
+		Stage_NoteAnim(this, note);
 		
 		Stage_StartVocal();
 		this->health += 230;
@@ -799,6 +820,8 @@ static void Stage_DrawNotes(void)
 					//Missed note
 					Stage_CutVocal();
 					Stage_MissNote(this);
+					if (note->anim != 0 && stage.note_hook != NULL)
+						stage.note_hook(note->anim, false);
 					this->health -= 475;
 					
 					//Send miss packet
@@ -1111,15 +1134,18 @@ void Stage_Load(StageId id, StageDiff difficulty, boolean story)
 	
 	//Load overlay
 	Overlay_Load(stage.stage_def->overlay_path);
+	stageoverlay_death = NULL;
 	stage.stage_def->overlay_setptr();
 	
 	//Load stage and chart
+	Gfx_SetClear(0, 0, 0);
 	stageoverlay_load();
 	Stage_LoadChart();
 	
 	//Initialize stage state
 	stage.story = story;
 	Stage_LoadState();
+	Death_Load();
 	
 	//Initialize camera
 	Stage_InitCamera();
@@ -1173,6 +1199,9 @@ void Stage_Unload(void)
 		stage.chart_data = NULL;
 	#endif
 	
+	//Free game over
+	Death_Free();
+	
 	//Free objects
 	ObjectList_Free(&stage.objlist_splash);
 	ObjectList_Free(&stage.objlist_fg);
@@ -1189,6 +1218,20 @@ void Stage_Unload(void)
 	//Free stage
 	if (stageoverlay_free != NULL)
 		stageoverlay_free();
+}
+
+//Whether the next song needs a different overlay
+static boolean Stage_NextStage(void)
+{
+	const StageDef *last_def = stage.stage_def;
+	if (!stageoverlay_nextstage())
+	{
+		stage.next_load = false;
+		return false;
+	}
+	stage.stage_def = &stage_defs[stage.stage_id];
+	stage.next_load = strcmp(last_def->overlay_path, stage.stage_def->overlay_path) != 0;
+	return true;
 }
 
 void Stage_Tick(void)
@@ -1209,10 +1252,10 @@ void Stage_Tick(void)
 	else
 	#endif
 	{
-		//Return to menu when start is pressed
-		if (pad_state.press & PAD_START)
+		//Return to menu when start is pressed (the game over screen has its own controls)
+		if ((pad_state.press & PAD_START) && stage.state == StageState_Play)
 		{
-			stage.trans = (stage.state == StageState_Play) ? StageTrans_Menu : StageTrans_Reload;
+			stage.trans = StageTrans_Menu;
 			Trans_Start();
 		}
 	}
@@ -1223,9 +1266,18 @@ void Stage_Tick(void)
 		{
 			case StageTrans_NextStage:
 				//Load next stage
-				if (stageoverlay_nextstage())
+				if (stage.next_load || Stage_NextStage())
 				{
-					stage.stage_def = &stage_defs[stage.stage_id];
+					if (stage.next_load)
+					{
+						//Everything has to be loaded again
+						stage.next_load = false;
+						Stage_Unload();
+						Stage_LoadScr(stage.stage_id, stage.stage_diff, stage.story);
+						Trans_Clear();
+						Timer_Reset();
+						break;
+					}
 					Stage_LoadChart();
 					Stage_LoadState();
 					Stage_InitCamera();
@@ -1263,8 +1315,6 @@ void Stage_Tick(void)
 					}
 				}
 				LoadScr_End();
-				
-				gameloop = GameLoop_Menu;
 				return;
 			case StageTrans_Reload:
 				//Reload song
@@ -1291,6 +1341,10 @@ void Stage_Tick(void)
 				return;
 		}
 	}
+	
+	//Check if player has died
+	if (stage.state == StageState_Play && stage.mode < StageMode_2P && stage.player_state[0].health <= 0 && Trans_Idle())
+		Death_Start();
 	
 	switch (stage.state)
 	{
@@ -1370,7 +1424,11 @@ void Stage_Tick(void)
 					next_scroll = ((fixed_t)stage.step_base << FIXED_SHIFT) + FIXED_MUL(stage.song_time - stage.time_base, stage.step_crochet);
 					
 					//Transition to menu or next song
-					if (stage.story == false)
+					if (stage.next_load)
+					{
+						//Already on the way to a song in another overlay
+					}
+					else if (stage.story == false)
 					{
 						stage.trans = StageTrans_Menu;
 						Trans_Start();
@@ -1382,9 +1440,14 @@ void Stage_Tick(void)
 					}
 					else
 					{
-						if (stageoverlay_nextstage())
+						if (Stage_NextStage())
 						{
-							stage.stage_def = &stage_defs[stage.stage_id];
+							if (stage.next_load)
+							{
+								stage.trans = StageTrans_NextStage;
+								Trans_Start();
+								break;
+							}
 							Stage_LoadChart();
 							Stage_LoadState();
 							Stage_LoadMusic();
@@ -1490,16 +1553,16 @@ void Stage_Tick(void)
 							//Opponent hits note
 							Stage_StartVocal();
 							if (note->type & NOTE_FLAG_SUSTAIN)
-								opponent_snote = note_anims[note->type & 0x3][(note->type & NOTE_FLAG_ALT_ANIM) != 0];
+								opponent_snote = Stage_GetNoteAnim(note);
 							else
-								opponent_anote = note_anims[note->type & 0x3][(note->type & NOTE_FLAG_ALT_ANIM) != 0];
+								opponent_anote = Stage_GetNoteAnim(note);
 							note->type |= NOTE_FLAG_HIT;
 						}
 					}
 					
-					if (opponent_anote != CharAnim_Idle)
+					if (opponent_anote != CharAnim_Idle && opponent_anote != NOTE_ANIM_NONE)
 						stage.player_state[1].character->set_anim(stage.player_state[1].character, opponent_anote);
-					else if (opponent_snote != CharAnim_Idle)
+					else if (opponent_snote != CharAnim_Idle && opponent_snote != NOTE_ANIM_NONE)
 						stage.player_state[1].character->set_anim(stage.player_state[1].character, opponent_snote);
 					break;
 				}
@@ -1605,7 +1668,7 @@ void Stage_Tick(void)
 				//Perform health checks
 				if (stage.player_state[0].health <= 0)
 				{
-					//Player has died
+					//Player has died, see above
 					stage.player_state[0].health = 0;
 				}
 				if (stage.player_state[0].health > 20000)
@@ -1658,6 +1721,8 @@ void Stage_Tick(void)
 			break;
 		}
 		default:
+			//Game over
+			Death_Tick();
 			break;
 	}
 }
@@ -1699,14 +1764,14 @@ void Stage_NetHit(Packet *packet)
 		//Hit a sustain
 		Stage_StartVocal();
 		this->arrow_hitan[type] = stage.step_time;
-		this->character->set_anim(this->character, note_anims[type & 0x3][(note->type & NOTE_FLAG_ALT_ANIM) != 0]);
+		Stage_NoteAnim(this, note);
 	}
 	else if (!(note->type & NOTE_FLAG_MINE))
 	{
 		//Hit a note
 		Stage_StartVocal();
 		this->arrow_hitan[type] = stage.step_time;
-		this->character->set_anim(this->character, note_anims[type & 0x3][(note->type & NOTE_FLAG_ALT_ANIM) != 0]);
+		Stage_NoteAnim(this, note);
 		
 		//Create combo object
 		Obj_Combo *combo = Obj_Combo_New(

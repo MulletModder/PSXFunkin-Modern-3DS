@@ -11,6 +11,7 @@ SRCS = src/boot/main.c \
        src/boot/loadscr.c \
        src/boot/menu.c \
        src/boot/stage.c \
+       src/boot/death.c \
        src/boot/psx/psx.c \
        src/boot/psx/io.c \
        src/boot/psx/gfx.c \
@@ -20,12 +21,14 @@ SRCS = src/boot/main.c \
        src/boot/psx/movie.c \
        src/boot/animation.c \
        src/boot/character.c \
+       src/boot/modchar.c \
        src/boot/object.c \
        src/boot/object/combo.c \
        src/boot/object/splash.c \
        src/menu/menu.c \
-       src/weekend1/weekend1.c \
-       src/weekend1b/weekend1b.c \
+       src/boot/freeplay.c \
+       src/freeplay/freeplay.c \
+       src/modern/modern.c \
        src/week1/week1.c \
        src/week2/week2.c \
        src/week3/week3.c \
@@ -34,7 +37,7 @@ SRCS = src/boot/main.c \
        mips/common/crt0/crt0.s
 
 OVERLAYSCRIPT  ?= overlay.ld
-OVERLAYSECTION ?= .menu .week1 .week2 .week3 .week4 .week6 .weekend1 .weekend1b
+OVERLAYSECTION ?= .menu .freeplay .week1 .week2 .week3 .week4 .week6 .modern
 
 CPPFLAGS += -Wall -Wextra -pedantic -Isrc/ -mno-check-zero-division
 #Open-source PSn00bSDK libraries (build them with mips/psn00b/build_libs.sh)
@@ -42,16 +45,17 @@ LDFLAGS += -Wl,--start-group -lpsxgpu -lpsxcd -lpsxspu -lpsxetc -lpsxapi -lc -Wl
 
 include mips/common.mk
 
+include iso/modern/modern.mk
+
 all: \
 	iso/menu/menu.exe \
+	iso/freeplay/freeplay.exe \
 	iso/week1/week1.exe \
 	iso/week2/week2.exe \
 	iso/week3/week3.exe \
 	iso/week4/week4.exe \
 	iso/week6/week6.exe \
-	iso/weekend1/weekend1.exe \
-	iso/weekend1/weekend1e.exe \
-	iso/weekend1/weekend1b.exe
+	$(MODERN_EXE)
 
 iso/%.exe:
 	tools/funkinexepak/funkinexepak $@ $^
@@ -62,6 +66,4 @@ iso/week2/week2.exe: Overlay.week2 iso/stage/hud0.tim iso/week1/hud1.tim iso/wee
 iso/week3/week3.exe: Overlay.week3 iso/stage/hud0.tim iso/week1/hud1.tim iso/week3/back0.tim iso/week3/back1.tim iso/week3/back2.tim iso/week3/back3.tim iso/week3/back4.tim iso/week3/back5.tim
 iso/week4/week4.exe: Overlay.week4 iso/stage/hud0.tim iso/week1/hud1.tim iso/week4/back0.tim iso/week4/back1.tim iso/week4/back2.tim iso/week4/back3.tim iso/week4/back4.tim
 iso/week6/week6.exe: Overlay.week6 iso/week6/hud0.tim iso/week6/hud1.tim iso/week6/back0.tim iso/week6/back1.tim iso/week6/back2.tim iso/week6/back3.tim
-iso/weekend1/weekend1.exe: Overlay.weekend1 iso/stage/hud0.tim iso/weekend1/hud1.tim iso/weekend1/sky0.tim iso/weekend1/road0.tim iso/weekend1/road1.tim iso/weekend1/fg0.tim iso/weekend1/fg1.tim
-iso/weekend1/weekend1e.exe: Overlay.weekend1 iso/stage/hud0.tim iso/weekend1/hud1.tim iso/weekend1/skye0.tim iso/weekend1/roade0.tim iso/weekend1/roade1.tim iso/weekend1/fge0.tim iso/weekend1/fge1.tim
-iso/weekend1/weekend1b.exe: Overlay.weekend1b iso/stage/hud0.tim iso/weekend1/hud1.tim iso/weekend1/skye0.tim iso/weekend1/roade0.tim iso/weekend1/roade1.tim iso/weekend1/fge0.tim iso/weekend1/fge1.tim
+iso/freeplay/freeplay.exe: Overlay.freeplay iso/freeplay/sback0.tim iso/freeplay/sback1.tim iso/freeplay/sui.tim iso/freeplay/backbf0.tim iso/freeplay/backbf1.tim iso/freeplay/backpico0.tim iso/freeplay/backpico1.tim iso/freeplay/ui.tim iso/font/bold.tim iso/font/arial.tim iso/freeplay/bf.chr iso/freeplay/pico.chr iso/freeplay/locked.chr iso/freeplay/gf.chr iso/freeplay/nene.chr iso/freeplay/djbf.chr iso/freeplay/djpico.chr

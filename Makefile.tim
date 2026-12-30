@@ -37,10 +37,7 @@ all: \
 	iso/week6/back3.tim \
 	iso/week6/hud0.tim \
 	iso/week6/hud1.tim \
-	$(patsubst %.png,%.tim,$(wildcard iso/weekend1/*.png)) \
-	iso/picop/main.arc \
-	iso/darnell/main.arc \
-	iso/nene/main.arc \
+	iso/nene/abotp.tim \
 	iso/nene/abot.tim \
 	iso/week7/back0.tim \
 	iso/week7/back1.tim \
@@ -143,9 +140,3 @@ iso/week6/week6b.arc: iso/stage/hud0weeb.tim iso/stage/hud1.tim iso/week6/back3.
 
 # Week 7
 iso/week7/week7.arc: iso/stage/hud0.tim iso/stage/hud1.tim iso/week7/back0.tim iso/week7/back1.tim iso/week7/back2.tim iso/week7/back3.tim
-
-# Characters with one LZ4 packed texture per frame
-iso/%.lz: iso/%.tim
-	tools/funkinlzpak/funkinlzpak $@ $<
-
-include iso/picop/tims.mk iso/darnell/tims.mk iso/nene/tims.mk

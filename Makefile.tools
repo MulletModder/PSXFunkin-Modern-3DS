@@ -1,4 +1,4 @@
-TOOLS = tools/funkinarcpak tools/funkinchtpak tools/funkintimpak tools/funkinexepak tools/funkinmuspak tools/funkinlzpak tools/bin2h
+TOOLS = tools/funkinarcpak tools/funkinchtpak tools/funkintimpak tools/funkinexepak tools/funkinmuspak tools/funkinsfxpak tools/funkinlzpak tools/bin2h
 
 all: $(TOOLS)
 

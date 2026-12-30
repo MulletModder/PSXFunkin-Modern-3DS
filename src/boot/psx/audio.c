@@ -24,6 +24,12 @@
 
 #define BUFFER_START_ADDR 0x1010
 
+//Sound effects, above everything the music can use
+#define SFX_CHANNEL 23
+#define SFX_START_ADDR 0x40000
+#define SFX_HEADER 64
+#define SFX_SAMPLE_RATE 0x800 //22050 Hz
+
 //SPU registers
 typedef struct
 {
@@ -247,7 +253,7 @@ void Audio_Reset(void)
 	SpuIsTransferCompleted(SPU_TRANSFER_WAIT);
 	
 	//Reset keys
-	for (int i = 0; i < 24; i++)
+	for (int i = 0; i < SFX_CHANNEL; i++)
 	{
 		SPU_CHANNELS[i].vol_left   = 0x0000;
 		SPU_CHANNELS[i].vol_right  = 0x0000;
@@ -255,8 +261,8 @@ void Audio_Reset(void)
 		SPU_CHANNELS[i].freq       = 0;
 		SPU_CHANNELS[i].adsr_param = 0x9FC080FF;
 	}
-	SPU_KEY_OFF |= 0x00FFFFFF;
-	SPU_KEY_ON |= 0x00FFFFFF;
+	SPU_KEY_OFF = (1 << SFX_CHANNEL) - 1;
+	SPU_KEY_ON = (1 << SFX_CHANNEL) - 1;
 }
 
 void Audio_LoadMusFile(CdlFILE *file)
@@ -343,7 +349,7 @@ static void Audio_Halt(void)
 	//Reset keys
 	u32 dummy_addr = BUFFER_START_ADDR + (CHUNK_SIZE * 2);
 	
-	for (int i = 0; i < 24; i++)
+	for (int i = 0; i < SFX_CHANNEL; i++)
 	{
 		SPU_CHANNELS[i].vol_left   = 0x0000;
 		SPU_CHANNELS[i].vol_right  = 0x0000;
@@ -351,8 +357,8 @@ static void Audio_Halt(void)
 		SPU_CHANNELS[i].freq       = 0;
 		SPU_CHANNELS[i].adsr_param = 0x9FC080FF;
 	}
-	SPU_KEY_OFF |= 0x00FFFFFF;
-	SPU_KEY_ON |= 0x00FFFFFF;
+	SPU_KEY_OFF = (1 << SFX_CHANNEL) - 1;
+	SPU_KEY_ON = (1 << SFX_CHANNEL) - 1;
 	
 	//Reset SPU
 	InterruptCallback(IRQ_SPU, NULL);
@@ -386,6 +392,31 @@ void Audio_SetVolume(u8 i, u16 vol_left, u16 vol_right)
 {
 	SPU_CHANNELS[i].vol_left = vol_left;
 	SPU_CHANNELS[i].vol_right = vol_right;
+}
+
+static u32 sfx_start[SFX_HEADER / 4];
+
+void Audio_LoadSfx(const u32 *data)
+{
+	//Upload sounds from a file made by funkinsfxpak
+	SPU_KEY_OFF = 1 << SFX_CHANNEL;
+	memcpy(sfx_start, data, sizeof(sfx_start));
+	
+	SpuSetTransferMode(SPU_TRANSFER_BY_DMA);
+	SpuSetTransferStartAddr(SFX_START_ADDR);
+	SpuWrite((u32*)data + SFX_HEADER / 4, sfx_start[SFX_HEADER / 4 - 1]);
+	SpuIsTransferCompleted(SPU_TRANSFER_WAIT);
+}
+
+void Audio_PlaySfx(u8 i)
+{
+	volatile Audio_SPUChannel *channel = &SPU_CHANNELS[SFX_CHANNEL];
+	channel->vol_left   = 0x3FFF;
+	channel->vol_right  = 0x3FFF;
+	channel->addr       = SPU_RAM_ADDR(SFX_START_ADDR + sfx_start[1 + i]);
+	channel->freq       = SFX_SAMPLE_RATE;
+	channel->adsr_param = 0x9FC080FF;
+	SPU_KEY_ON = 1 << SFX_CHANNEL;
 }
 
 fixed_t Audio_GetTime(void)

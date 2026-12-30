@@ -16,6 +16,8 @@
 #include "player.h"
 #include "object.h"
 
+#include "death.h"
+
 #include "network.h"
 
 //Stage constants
@@ -67,9 +69,8 @@ typedef enum
 	StageId_7_2, //Guns
 	StageId_7_3, //Stress
 	
-	StageId_W1_1,      //Darnell
-	StageId_W1_1Erect, //Darnell (Erect and Nightmare)
-	StageId_W1_1BF,    //Darnell (BF mix)
+	//Modern songs, each version of a song has its own music so it has its own stage
+	#include "modernid.h"
 	
 	StageId_Kapi_1, //Wocky
 	StageId_Kapi_2, //Beathoven
@@ -86,7 +87,7 @@ typedef enum
 	StageId_Max
 } StageId;
 
-#define StageId_LastVanilla StageId_W1_1BF
+#define StageId_LastVanilla (StageId_Kapi_1 - 1)
 
 typedef enum
 {
@@ -125,6 +126,10 @@ typedef struct
 	
 	//Mus file
 	const char *mus_path;
+	
+	//Only used by modern songs
+	u8 song; //Song in the overlay
+	u8 next; //Next stage in Story Mode
 } StageDef;
 
 //Stage overlay state
@@ -168,8 +173,12 @@ typedef struct
 typedef struct
 {
 	u16 pos; //1/12 steps
-	u16 type;
+	u8 type;
+	u8 anim; //Animation instead of the arrow's
 } Note;
+
+#define NOTE_ANIM_NONE 0x7F        //No animation at all
+#define NOTE_ANIM_HOOK (1 << 7) //The stage overlay decides
 
 typedef struct
 {
@@ -250,14 +259,17 @@ typedef struct
 	enum
 	{
 		StageState_Play, //Game is playing as normal
-		StageState_Dead,       //Start BREAK animation and reading extra data from CD
-		StageState_DeadLoad,   //Wait for said data to be read
-		StageState_DeadDrop,   //Mic drop
-		StageState_DeadRetry,  //Retry prompt
-		StageState_DeadDecide, //Decided
+		//See death.c
+		StageState_DeadLoad,   //Wait for the losing animation to be read from CD
+		StageState_DeadDrop,   //Losing animation
+		StageState_DeadRetry,  //Waiting for the player to choose
+		StageState_DeadDecide, //Decided to retry
 	} state;
 	
 	u8 note_swap;
+	
+	void (*note_hook)(u8 anim, boolean hit); //Called for notes with special animations
+	boolean next_load; //The next song is in another overlay
 	
 	//Object lists
 	ObjectList objlist_splash, objlist_fg, objlist_bg;

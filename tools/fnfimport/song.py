@@ -5,9 +5,9 @@ import sys, os, json, struct, subprocess
 from concurrent.futures import ThreadPoolExecutor
 args = [a for a in sys.argv[1:] if a[:2] != '--']; A, ISO = args[:2]
 OPP, SUS, SUSEND, ALT, HIT = 4, 8, 16, 32, 128
-# numbers stored beside each note so a week's code can react to them
-KINDS = [None, 'mom', 'noanim', 'censor', 'ugh', 'hehPrettyGood', 'weekend-1-lightcan', 'weekend-1-kickcan', 'weekend-1-kneecan',
-         'weekend-1-cockgun', 'weekend-1-firegun', 'weekend-1-punchhigh', 'weekend-1-punchlow']
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from anims import KIND, ID
+CENSOR = 'censor',
 
 def load(p): return json.load(open(p, encoding='utf-8-sig'))
 def sfx(v): return '-' + v if v and v != 'default' else ''
@@ -22,14 +22,26 @@ def charts(song, var):
     def pos(t):
         b = [x for x in tm if x[0] <= t] or tm[:1]; return max(0, round(b[-1][1] + (t - b[-1][0]) * b[-1][2] / 1250))
     # camera: who it looks at from when on
-    focus = []; other = {}
+    focus = []; other = {}; evs = []
+    try: ZOOM = load(f"{A}/data/stages/{meta['playData']['stage']}.json").get('cameraZoom') or 1
+    except FileNotFoundError: ZOOM = 1
     for e in sorted(ch['events'], key=lambda e: e['t']):
         if e['e'] == 'FocusCamera':
             v = e['v']; c = int(v.get('char', 0) if isinstance(v, dict) else v)
             if c in (0, 1) and (not focus or focus[-1][1] != c): focus.append((pos(e['t']), c))
             if c in (0, 1): continue
+        # things that happen on their own: 0-2 an animation for player, opponent, girlfriend; 3 zoom (64 is the stage's normal)
+        if e['e'] == 'PlayAnimation' and e['v']['anim'] in ID:
+            w = {'boyfriend': 0, 'bf': 0, 'player': 0, 'dad': 1, 'opponent': 1, 'girlfriend': 2, 'gf': 2}.get(e['v']['target'], 0)
+            evs.append((pos(e['t']), w, 6 if w == 2 and e['v']['anim'] == 'cheer' else ID[e['v']['anim']])); continue
+        if e['e'] == 'ZoomCamera':
+            z = e['v'] if isinstance(e['v'], dict) else {'zoom': e['v']}; q = z.get('zoom') or 1
+            if z.get('mode', 'direct') != 'stage': q /= ZOOM
+            evs.append((pos(e['t']), 3, max(16, min(255, round(q * 64))))); continue
         other[e['e']] = other.get(e['e'], 0) + 1
     if not focus or focus[0][0] > 0: focus.insert(0, (0, 1 - focus[0][1] if focus else 0))
+    os.makedirs(ISO + '/chart', exist_ok=True)
+    open(f'{ISO}/chart/{song}{sfx(var)}.evt', 'wb').write(b''.join(struct.pack('<HBB', *e) for e in evs) + struct.pack('<HBB', 0xFFFF, 0, 0))
     out = []; diffs = meta['playData']['difficulties']
     for diff in diffs:
         notes = []; last = 0; seen = set(); unk = {}
@@ -38,8 +50,8 @@ def charts(song, var):
             if (p, ty) in seen: continue
             seen.add((p, ty)); l = n.get('l') or 0
             if k == 'mom': ty |= ALT
-            if k and k not in KINDS: unk[k] = unk.get(k, 0) + 1
-            kid = KINDS.index(k) if k in KINDS else 0
+            if k and k not in KIND and k not in ('mom', 'censor'): unk[k] = unk.get(k, 0) + 1
+            kid = KIND.get(k, 0)
             # same rounding as the original converter: one piece per 1/16 note, one short
             ln = pos(n['t'] + l) - p if l > 0 else 0; cnt = int(ln / 12 + .5)
             notes.append((p, 0, ty | (SUSEND if cnt else 0), kid))

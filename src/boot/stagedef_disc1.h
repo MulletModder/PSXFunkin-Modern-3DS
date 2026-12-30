@@ -3,7 +3,7 @@
 #include "week3/week3.h"
 #include "week4/week4.h"
 #include "week6/week6.h"
-#include "weekend1/weekend1.h"
+#include "modern/modern.h"
 
 static const StageDef stage_defs[StageId_Max] = {
 	//Week 1
@@ -93,17 +93,6 @@ static const StageDef stage_defs[StageId_Max] = {
 		"\\WEEK6\\WEEK6_3.MUS;1"
 	},
 	
-	//Weekend 1 (each version of a song has its own music, so it has its own stage)
-	[StageId_W1_1] = {
-		"\\WEEKEND1\\WEEKEND1.EXE;1", Weekend1_SetPtr,
-		"\\WEEKEND1\\DARNELL.MUS;1"
-	},
-	[StageId_W1_1Erect] = {
-		"\\WEEKEND1\\WEEKND1E.EXE;1", Weekend1_SetPtr, //Same code, other backdrop
-		"\\WEEKEND1\\DARNELLE.MUS;1"
-	},
-	[StageId_W1_1BF] = {
-		"\\WEEKEND1\\WEEKND1B.EXE;1", Weekend1B_SetPtr,
-		"\\WEEKEND1\\DARNELLB.MUS;1"
-	},
+	//Modern songs
+	#include "moderndef.h"
 };

@@ -1,0 +1,5 @@
+3
+"Inst.wav" 1.0 0.0
+"Inst.wav" 0.0 1.0
+"Voices.wav" 0.5 0.5
+0

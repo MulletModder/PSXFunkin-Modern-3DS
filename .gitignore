@@ -14,3 +14,6 @@ Overlay.*
 src/iso/
 __pycache__/
 iso/music/*/*.wav
+!iso/modern/*/*.bin
+!iso/modern/*/*.tim
+!iso/freeplay/*.tim

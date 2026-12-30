@@ -1,24 +1,5 @@
 all: \
 	src/iso/menu/loading.tim.h \
-	src/iso/picop/frames.h \
-	src/iso/darnell/frames.h \
-	src/iso/nene/frames.h \
-	src/iso/weekend1/streets.h \
-	src/iso/weekend1/streetse.h \
-	src/iso/chart/darnell-easy.cht.h \
-	src/iso/chart/darnell-normal.cht.h \
-	src/iso/chart/darnell-hard.cht.h \
-	src/iso/chart/darnell-erect-erect.cht.h \
-	src/iso/chart/darnell-erect-nightmare.cht.h \
-	src/iso/chart/darnell-bf-easy.cht.h \
-	src/iso/chart/darnell-bf-normal.cht.h \
-	src/iso/chart/darnell-bf-hard.cht.h \
-	src/iso/chart/darnell.viz.h \
-	src/iso/chart/darnell-erect.viz.h \
-	src/iso/picop/main.arc.h \
-	src/iso/darnell/main.arc.h \
-	src/iso/nene/main.arc.h \
-	src/iso/nene/abot.tim.h \
 	src/iso/bf/main.arc.h \
 	src/iso/gf/main.arc.h \
 	src/iso/gf/tut.arc.h \
@@ -82,10 +63,6 @@ all: \
 	src/iso/chart/thorns-easy.json.cht.h \
 	src/iso/chart/thorns.json.cht.h \
 	src/iso/chart/thorns-hard.json.cht.h \
-
-src/iso/%.h: iso/%.h
-	mkdir -p $(dir $@)
-	cp $< $@
 
 src/iso/%.h: iso/%
 	mkdir -p $(dir $@)

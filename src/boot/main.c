@@ -14,6 +14,7 @@
 #include "network.h"
 
 #include "menu/menu.h"
+#include "freeplay/freeplay.h"
 #include "stage.h"
 
 //Memory implementation
@@ -148,6 +149,9 @@ int main(int argc, char **argv)
 				break;
 			case GameLoop_Stage:
 				Stage_Tick();
+				break;
+			case GameLoop_Freeplay:
+				Freeplay_Tick();
 				break;
 		}
 		

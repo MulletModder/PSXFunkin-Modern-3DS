@@ -25,6 +25,7 @@
 			<dir name = "menu">
 				<!-- Overlay -->
 				<file name = "menu.exe" type = "data" source = "iso/menu/menu.exe"/>
+				<file name = "freeplay.exe" type = "data" source = "iso/freeplay/freeplay.exe"/>
 				<file name = "menu.mus" type = "data" source = "iso/music/freakyMenu/freakyMenu.mus"/>
 			</dir>
 			
@@ -75,15 +76,95 @@
 			</dir>
 			
 			<!-- Weekend 1 assets -->
-			<dir name = "weekend1">
-				<!-- Overlay -->
-				<file name = "weekend1.exe" type = "data" source = "iso/weekend1/weekend1.exe"/>
-				<file name = "weeknd1e.exe" type = "data" source = "iso/weekend1/weekend1e.exe"/>
-				<file name = "weeknd1b.exe" type = "data" source = "iso/weekend1/weekend1b.exe"/>
-				<file name = "darnell.mus" type = "data" source = "iso/music/darnell/darnell.mus"/>
-				<file name = "darnelle.mus" type = "data" source = "iso/music/darnell-erect/darnell-erect.mus"/>
-				<file name = "darnellb.mus" type = "data" source = "iso/music/darnell-bf/darnell-bf.mus"/>
+			<!-- Game over: animations, sounds and music -->
+			<dir name = "death">
+				<file name = "bf.dth" type = "data" source = "iso/death/bf.dth"/>
+				<file name = "bf.sfx" type = "data" source = "iso/death/bf.sfx"/>
+				<file name = "pico.dth" type = "data" source = "iso/death/pico.dth"/>
+				<file name = "pico.sfx" type = "data" source = "iso/death/pico.sfx"/>
+				<file name = "bfp.dth" type = "data" source = "iso/death/bfp.dth"/>
+				<file name = "bfp.sfx" type = "data" source = "iso/death/bfp.sfx"/>
+				<file name = "picop.dth" type = "data" source = "iso/death/picop.dth"/>
+				<file name = "picop.sfx" type = "data" source = "iso/death/picop.sfx"/>
+				<file name = "overp.mus" type = "data" source = "iso/music/gameover-pico/gameover-pico.mus"/>
+				<file name = "overx.mus" type = "data" source = "iso/music/gameover-bfp/gameover-bfp.mus"/>
+				<file name = "overxp.mus" type = "data" source = "iso/music/gameover-picop/gameover-picop.mus"/>
+				<file name = "over.mus" type = "data" source = "iso/music/gameover/gameover.mus"/>
 			</dir>
+			
+			<!-- Modern songs -->
+			<dir name = "modern">
+				<file name = "W1E.exe" type = "data" source = "iso/modern/W1E.exe"/>
+				<file name = "W1P.exe" type = "data" source = "iso/modern/W1P.exe"/>
+				<file name = "W2E.exe" type = "data" source = "iso/modern/W2E.exe"/>
+				<file name = "W2P.exe" type = "data" source = "iso/modern/W2P.exe"/>
+				<file name = "W3E.exe" type = "data" source = "iso/modern/W3E.exe"/>
+				<file name = "W3P.exe" type = "data" source = "iso/modern/W3P.exe"/>
+				<file name = "W4E.exe" type = "data" source = "iso/modern/W4E.exe"/>
+				<file name = "W5.exe" type = "data" source = "iso/modern/W5.exe"/>
+				<file name = "W5E.exe" type = "data" source = "iso/modern/W5E.exe"/>
+				<file name = "W5P.exe" type = "data" source = "iso/modern/W5P.exe"/>
+				<file name = "W5H.exe" type = "data" source = "iso/modern/W5H.exe"/>
+				<file name = "W6E.exe" type = "data" source = "iso/modern/W6E.exe"/>
+				<file name = "W6ER.exe" type = "data" source = "iso/modern/W6ER.exe"/>
+				<file name = "W6ET.exe" type = "data" source = "iso/modern/W6ET.exe"/>
+				<file name = "W6P.exe" type = "data" source = "iso/modern/W6P.exe"/>
+				<file name = "W6PR.exe" type = "data" source = "iso/modern/W6PR.exe"/>
+				<file name = "W7.exe" type = "data" source = "iso/modern/W7.exe"/>
+				<file name = "W7S.exe" type = "data" source = "iso/modern/W7S.exe"/>
+				<file name = "W7E.exe" type = "data" source = "iso/modern/W7E.exe"/>
+				<file name = "W7P.exe" type = "data" source = "iso/modern/W7P.exe"/>
+				<file name = "W7PS.exe" type = "data" source = "iso/modern/W7PS.exe"/>
+				<file name = "WK.exe" type = "data" source = "iso/modern/WK.exe"/>
+				<file name = "WKE.exe" type = "data" source = "iso/modern/WKE.exe"/>
+				<file name = "WKB.exe" type = "data" source = "iso/modern/WKB.exe"/>
+				<file name = "WKZ.exe" type = "data" source = "iso/modern/WKZ.exe"/>
+				<file name = "S00.mus" type = "data" source = "iso/music/bopeebo-erect/bopeebo-erect.mus"/>
+				<file name = "S01.mus" type = "data" source = "iso/music/fresh-erect/fresh-erect.mus"/>
+				<file name = "S02.mus" type = "data" source = "iso/music/dadbattle-erect/dadbattle-erect.mus"/>
+				<file name = "S03.mus" type = "data" source = "iso/music/bopeebo-pico/bopeebo-pico.mus"/>
+				<file name = "S04.mus" type = "data" source = "iso/music/fresh-pico/fresh-pico.mus"/>
+				<file name = "S05.mus" type = "data" source = "iso/music/dadbattle-pico/dadbattle-pico.mus"/>
+				<file name = "S06.mus" type = "data" source = "iso/music/spookeez-erect/spookeez-erect.mus"/>
+				<file name = "S07.mus" type = "data" source = "iso/music/south-erect/south-erect.mus"/>
+				<file name = "S08.mus" type = "data" source = "iso/music/spookeez-pico/spookeez-pico.mus"/>
+				<file name = "S09.mus" type = "data" source = "iso/music/south-pico/south-pico.mus"/>
+				<file name = "S10.mus" type = "data" source = "iso/music/pico-erect/pico-erect.mus"/>
+				<file name = "S11.mus" type = "data" source = "iso/music/philly-nice-erect/philly-nice-erect.mus"/>
+				<file name = "S12.mus" type = "data" source = "iso/music/blammed-erect/blammed-erect.mus"/>
+				<file name = "S13.mus" type = "data" source = "iso/music/pico-pico/pico-pico.mus"/>
+				<file name = "S14.mus" type = "data" source = "iso/music/philly-nice-pico/philly-nice-pico.mus"/>
+				<file name = "S15.mus" type = "data" source = "iso/music/blammed-pico/blammed-pico.mus"/>
+				<file name = "S16.mus" type = "data" source = "iso/music/satin-panties-erect/satin-panties-erect.mus"/>
+				<file name = "S17.mus" type = "data" source = "iso/music/high-erect/high-erect.mus"/>
+				<file name = "S18.mus" type = "data" source = "iso/music/cocoa/cocoa.mus"/>
+				<file name = "S19.mus" type = "data" source = "iso/music/eggnog/eggnog.mus"/>
+				<file name = "S20.mus" type = "data" source = "iso/music/cocoa-erect/cocoa-erect.mus"/>
+				<file name = "S21.mus" type = "data" source = "iso/music/eggnog-erect/eggnog-erect.mus"/>
+				<file name = "S22.mus" type = "data" source = "iso/music/cocoa-pico/cocoa-pico.mus"/>
+				<file name = "S23.mus" type = "data" source = "iso/music/eggnog-pico/eggnog-pico.mus"/>
+				<file name = "S24.mus" type = "data" source = "iso/music/winter-horrorland/winter-horrorland.mus"/>
+				<file name = "S25.mus" type = "data" source = "iso/music/senpai-erect/senpai-erect.mus"/>
+				<file name = "S26.mus" type = "data" source = "iso/music/roses-erect/roses-erect.mus"/>
+				<file name = "S27.mus" type = "data" source = "iso/music/thorns-erect/thorns-erect.mus"/>
+				<file name = "S28.mus" type = "data" source = "iso/music/senpai-pico/senpai-pico.mus"/>
+				<file name = "S29.mus" type = "data" source = "iso/music/roses-pico/roses-pico.mus"/>
+				<file name = "S30.mus" type = "data" source = "iso/music/ugh/ugh.mus"/>
+				<file name = "S31.mus" type = "data" source = "iso/music/guns/guns.mus"/>
+				<file name = "S32.mus" type = "data" source = "iso/music/stress/stress.mus"/>
+				<file name = "S33.mus" type = "data" source = "iso/music/ugh-erect/ugh-erect.mus"/>
+				<file name = "S34.mus" type = "data" source = "iso/music/ugh-pico/ugh-pico.mus"/>
+				<file name = "S35.mus" type = "data" source = "iso/music/guns-pico/guns-pico.mus"/>
+				<file name = "S36.mus" type = "data" source = "iso/music/stress-pico/stress-pico.mus"/>
+				<file name = "S37.mus" type = "data" source = "iso/music/darnell/darnell.mus"/>
+				<file name = "S38.mus" type = "data" source = "iso/music/lit-up/lit-up.mus"/>
+				<file name = "S39.mus" type = "data" source = "iso/music/2hot/2hot.mus"/>
+				<file name = "S40.mus" type = "data" source = "iso/music/darnell-erect/darnell-erect.mus"/>
+				<file name = "S41.mus" type = "data" source = "iso/music/darnell-bf/darnell-bf.mus"/>
+				<file name = "S42.mus" type = "data" source = "iso/music/lit-up-bf/lit-up-bf.mus"/>
+				<file name = "S43.mus" type = "data" source = "iso/music/blazin/blazin.mus"/>
+			</dir>
+			<!-- End of modern songs -->
 		</directory_tree>
 	</track>
 </iso_project>

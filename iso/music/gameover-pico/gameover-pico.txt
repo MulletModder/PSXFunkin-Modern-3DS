@@ -1,0 +1,4 @@
+2
+"gameOver.ogg" 1.0 0.0
+"gameOver.ogg" 0.0 1.0
+0

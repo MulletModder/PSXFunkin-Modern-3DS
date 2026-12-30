@@ -36,3 +36,16 @@ q = np.asarray(page, np.float64).reshape(256, S, 256, S, 4).copy(); a = q[..., 3
 q = q.mean((1, 3)); al = q[..., 3] / 255; m = al >= .45; rgb = np.zeros((256, 256, 3)); rgb[m] = q[m][:, :3] / al[m][:, None]
 o = quant(rgb, m, 15); save(o, ISO + '/nene/abot', (960, 256, 32, 480, 4))
 p = Image.new('RGBA', o.size, (98, 110, 140, 255)); p.alpha_composite(o); p.resize((768, 768), 0).convert('RGB').save(PREV); print(B)
+
+# the pixel version, on the same layout: one of its pixels is 1.5 of ours
+D = A + '/shared/images/characters/abotPixel/'
+def sub(n, name):
+    t = next(t for t in ET.parse(D + n + '.xml').getroot() if t.get('name') == name); x, y, w, h = (int(t.get(k)) for k in ('x', 'y', 'width', 'height')); return Image.open(D + n + '.png').convert('RGBA').crop((x, y, x + w, y + h))
+page = Image.new('RGBA', (256, 256)); back = Image.open(D + 'aBotPixelBack.png').convert('RGBA')
+for i, f in enumerate((8, 1)):
+    b = sub('aBotPixel', f'idle{f:04d}'); c = Image.new('RGBA', (136, 60)); c.alpha_composite(back, (27, 5)); c.alpha_composite(b, (0, 0))
+    page.paste(c.resize((204, 90), 0), (0, i * Y))
+X = (0, 15, 29, 46, 59, 72, 85, 103)
+for i in range(7): b = sub('aBotVizPixel', f'viz{i + 1}0000'); page.alpha_composite(b.resize((X[i + 1] - X[i] - 2, 54), 0), (X[i] + 1, 184))
+v = np.asarray(page, np.float64); m = v[..., 3] > 127; o = quant(v[..., :3] * m[..., None], m, 15); save(o, ISO + '/nene/abotp', (960, 256, 32, 480, 4))
+p = Image.new('RGBA', o.size, (98, 110, 140, 255)); p.alpha_composite(o); p.resize((768, 768), 0).convert('RGB').save(PREV.replace('.png', 'p.png'))

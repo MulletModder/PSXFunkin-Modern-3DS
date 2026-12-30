@@ -108,39 +108,39 @@ SECTIONS {
 			. = ALIGN(4);
 			__week6_end = .;
 		}
-		.weekend1
+		.modern
 		{
 			. = . + 2;
-			KEEP(src/weekend1/*.o(.text))
-			__weekend1_ctor = .;
-			KEEP(src/weekend1/*.o(.text.startup._GLOBAL__*))
-			KEEP(src/weekend1/*.o(.text.*))
-			KEEP(src/weekend1/*.o(.rodata*))
-			KEEP(src/weekend1/*.o(.sdata*))
-			KEEP(src/weekend1/*.o(.data*))
-			KEEP(src/weekend1/*.o(.sbss*))
-			KEEP(src/weekend1/*.o(.bss*))
-			KEEP(src/weekend1/*.o(.ctors))
+			KEEP(src/modern/*.o(.text))
+			__modern_ctor = .;
+			KEEP(src/modern/*.o(.text.startup._GLOBAL__*))
+			KEEP(src/modern/*.o(.text.*))
+			KEEP(src/modern/*.o(.rodata*))
+			KEEP(src/modern/*.o(.sdata*))
+			KEEP(src/modern/*.o(.data*))
+			KEEP(src/modern/*.o(.sbss*))
+			KEEP(src/modern/*.o(.bss*))
+			KEEP(src/modern/*.o(.ctors))
 			
 			. = ALIGN(4);
-			__weekend1_end = .;
+			__modern_end = .;
 		}
-		.weekend1b
+		.freeplay
 		{
 			. = . + 2;
-			KEEP(src/weekend1b/*.o(.text))
-			__weekend1b_ctor = .;
-			KEEP(src/weekend1b/*.o(.text.startup._GLOBAL__*))
-			KEEP(src/weekend1b/*.o(.text.*))
-			KEEP(src/weekend1b/*.o(.rodata*))
-			KEEP(src/weekend1b/*.o(.sdata*))
-			KEEP(src/weekend1b/*.o(.data*))
-			KEEP(src/weekend1b/*.o(.sbss*))
-			KEEP(src/weekend1b/*.o(.bss*))
-			KEEP(src/weekend1b/*.o(.ctors))
+			KEEP(src/freeplay/*.o(.text))
+			__freeplay_ctor = .;
+			KEEP(src/freeplay/*.o(.text.startup._GLOBAL__*))
+			KEEP(src/freeplay/*.o(.text.*))
+			KEEP(src/freeplay/*.o(.rodata*))
+			KEEP(src/freeplay/*.o(.sdata*))
+			KEEP(src/freeplay/*.o(.data*))
+			KEEP(src/freeplay/*.o(.sbss*))
+			KEEP(src/freeplay/*.o(.bss*))
+			KEEP(src/freeplay/*.o(.ctors))
 			
 			. = ALIGN(4);
-			__weekend1b_end = .;
+			__freeplay_end = .;
 		}
 	}
 }

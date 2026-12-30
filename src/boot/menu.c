@@ -5,6 +5,7 @@
 */
 
 #include "menu/menu.h"
+#include "freeplay/freeplay.h"
 
 #include "main.h"
 
@@ -13,6 +14,13 @@ void Menu_Load2(MenuPage page);
 
 void Menu_Load(MenuPage page)
 {
+	//Freeplay has its own overlay
+	if (page == MenuPage_Freeplay)
+	{
+		Freeplay_Load();
+		return;
+	}
+	
 	//Load overlay then call load function
 	Overlay_Load("\\MENU\\MENU.EXE;1");
 	Menu_Load2(page);

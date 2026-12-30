@@ -1,5 +1,13 @@
+all:
+
+include iso/modern/modern.mk
+
 all: \
 	iso/music/freakyMenu/freakyMenu.mus \
+	iso/music/gameover/gameover.mus \
+	iso/music/gameover-pico/gameover-pico.mus \
+	iso/music/gameover-bfp/gameover-bfp.mus \
+	iso/music/gameover-picop/gameover-picop.mus \
 	iso/music/bopeebo/bopeebo.mus \
 	iso/music/fresh/fresh.mus \
 	iso/music/dadbattle/dadbattle.mus \
@@ -16,9 +24,7 @@ all: \
 	iso/music/senpai/senpai.mus \
 	iso/music/roses/roses.mus \
 	iso/music/thorns/thorns.mus \
-	iso/music/darnell/darnell.mus \
-	iso/music/darnell-erect/darnell-erect.mus \
-	iso/music/darnell-bf/darnell-bf.mus
+	$(MODERN_MUS)
 
 iso/%.mus: iso/%.txt
 	tools/funkinmuspak/funkinmuspak $@ $<

@@ -16,6 +16,7 @@ typedef enum
 {
 	GameLoop_Menu,
 	GameLoop_Stage,
+	GameLoop_Freeplay,
 } GameLoop;
 
 extern GameLoop gameloop;

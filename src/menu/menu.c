@@ -110,10 +110,6 @@ static struct
 		{
 			fixed_t fade, fadespd;
 		} story;
-		struct
-		{
-			fixed_t back_r, back_g, back_b;
-		} freeplay;
 	#ifdef PSXF_NETWORK
 		struct
 		{
@@ -140,7 +136,6 @@ static struct
 		struct
 		{
 			u8 id, diff;
-			boolean mix; //Freeplay: play the song's other version (Pico or BF mix)
 			boolean story;
 		} stage;
 	} page_param;
@@ -700,17 +695,17 @@ void Menu_Tick(void)
 				const char *week;
 				StageId stage;
 				const char *name;
-				const char *tracks[3];
+				const char *tracks[4];
 			} menu_options[] = {
 				{NULL, StageId_1_4, "TUTORIAL", {"TUTORIAL", NULL, NULL}},
 				{"1", StageId_1_1, "DADDY DEAREST", {"BOPEEBO", "FRESH", "DADBATTLE"}},
 				{"2", StageId_2_1, "SPOOKY MONTH", {"SPOOKEEZ", "SOUTH", "MONSTER"}},
 				{"3", StageId_3_1, "PICO", {"PICO", "PHILLY NICE", "BLAMMED"}},
 				{"4", StageId_4_1, "MOMMY MUST MURDER", {"SATIN PANTIES", "HIGH", "MILF"}},
-				{"5", StageId_5_1, "RED SNOW", {"COCOA", "EGGNOG", "WINTER HORRORLAND"}},
+				{"5", StageId_M_W5_cocoa, "RED SNOW", {"COCOA", "EGGNOG", "WINTER HORRORLAND"}},
 				{"6", StageId_6_1, "HATING SIMULATOR", {"SENPAI", "ROSES", "THORNS"}},
-				{"7", StageId_7_1, "TANKMAN", {"UGH", "GUNS", "STRESS"}},
-				{"W", StageId_W1_1, "DUE DEBTS", {"DARNELL", NULL, NULL}},
+				{"7", StageId_M_W7_ugh, "TANKMAN", {"UGH", "GUNS", "STRESS"}},
+				{"W", StageId_M_WK_darnell, "DUE DEBTS", {"DARNELL", "LIT UP", "2HOT", "BLAZIN"}},
 			};
 			
 			//Initialize page
@@ -827,159 +822,12 @@ void Menu_Tick(void)
 		}
 		case MenuPage_Freeplay:
 		{
-			static const struct
-			{
-				StageId stage;
-				u32 col;
-				const char *text;
-				
-				//Other versions, 0 if there aren't any (no song has stage 0 as another version)
-				StageId erect; //Erect and Nightmare
-				StageId mix;
-				const char *mix_name;
-			} menu_options[] = {
-				//{StageId_4_4, 0xFFFC96D7, "TEST", 0, 0, NULL},
-				{StageId_1_4, 0xFF9271FD, "TUTORIAL", 0, 0, NULL},
-				{StageId_1_1, 0xFF9271FD, "BOPEEBO", 0, 0, NULL},
-				{StageId_1_2, 0xFF9271FD, "FRESH", 0, 0, NULL},
-				{StageId_1_3, 0xFF9271FD, "DADBATTLE", 0, 0, NULL},
-				{StageId_2_1, 0xFF223344, "SPOOKEEZ", 0, 0, NULL},
-				{StageId_2_2, 0xFF223344, "SOUTH", 0, 0, NULL},
-				{StageId_2_3, 0xFF223344, "MONSTER", 0, 0, NULL},
-				{StageId_3_1, 0xFF941653, "PICO", 0, 0, NULL},
-				{StageId_3_2, 0xFF941653, "PHILLY NICE", 0, 0, NULL},
-				{StageId_3_3, 0xFF941653, "BLAMMED", 0, 0, NULL},
-				{StageId_4_1, 0xFFFC96D7, "SATIN PANTIES", 0, 0, NULL},
-				{StageId_4_2, 0xFFFC96D7, "HIGH", 0, 0, NULL},
-				{StageId_4_3, 0xFFFC96D7, "MILF", 0, 0, NULL},
-				{StageId_5_1, 0xFFA0D1FF, "COCOA", 0, 0, NULL},
-				{StageId_5_2, 0xFFA0D1FF, "EGGNOG", 0, 0, NULL},
-				{StageId_5_3, 0xFFA0D1FF, "WINTER HORRORLAND", 0, 0, NULL},
-				{StageId_6_1, 0xFFFF78BF, "SENPAI", 0, 0, NULL},
-				{StageId_6_2, 0xFFFF78BF, "ROSES", 0, 0, NULL},
-				{StageId_6_3, 0xFFFF78BF, "THORNS", 0, 0, NULL},
-				{StageId_7_1, 0xFFF6B604, "UGH", 0, 0, NULL},
-				{StageId_7_2, 0xFFF6B604, "GUNS", 0, 0, NULL},
-				{StageId_7_3, 0xFFF6B604, "STRESS", 0, 0, NULL},
-				{StageId_W1_1, 0xFF735EB0, "DARNELL", StageId_W1_1Erect, StageId_W1_1BF, "BF MIX"},
-			};
-			
-			//Initialize page
-			if (menu.page_swap)
-			{
-				menu.scroll = COUNT_OF(menu_options) * FIXED_DEC(24 + SCREEN_HEIGHT2,1);
-				menu.page_param.stage.diff = StageDiff_Normal;
-				menu.page_param.stage.mix = false;
-				menu.page_state.freeplay.back_r = FIXED_DEC(255,1);
-				menu.page_state.freeplay.back_g = FIXED_DEC(255,1);
-				menu.page_state.freeplay.back_b = FIXED_DEC(255,1);
-			}
-			
-			//Draw page label
-			menu.font_bold.draw(&menu.font_bold,
-				"FREEPLAY",
-				16,
-				SCREEN_HEIGHT - 32,
-				FontAlign_Left
-			);
-			
-			//Draw difficulty selector
-			boolean mix = menu.page_param.stage.mix && menu_options[menu.select].mix != 0;
-			Menu_DifficultySelector(SCREEN_WIDTH - 72, SCREEN_HEIGHT2 - 48, (menu_options[menu.select].erect != 0 && !mix) ? StageDiff_Nightmare : StageDiff_Hard);
-			
-			//Draw which version is selected
-			if (menu_options[menu.select].mix != 0)
-			{
-				menu.font_arial.draw_col(&menu.font_arial, mix ? menu_options[menu.select].mix_name : "ORIGINAL", SCREEN_WIDTH - 72, SCREEN_HEIGHT2 - 32, FontAlign_Center, 0x80, 0x80, mix ? 0x00 : 0x80);
-				menu.font_arial.draw_col(&menu.font_arial, "Triangle to change", SCREEN_WIDTH - 72, SCREEN_HEIGHT2 - 20, FontAlign_Center, 0x60, 0x60, 0x60);
-			}
-			
-			//Handle option and selection
-			if (menu.next_page == menu.page && Trans_Idle())
-			{
-				//Change option
-				if (pad_state.press & PAD_UP)
-				{
-					if (menu.select > 0)
-						menu.select--;
-					else
-						menu.select = COUNT_OF(menu_options) - 1;
-				}
-				if (pad_state.press & PAD_DOWN)
-				{
-					if (menu.select < COUNT_OF(menu_options) - 1)
-						menu.select++;
-					else
-						menu.select = 0;
-				}
-				
-				//Switch version if triangle is pressed
-				if ((pad_state.press & PAD_TRIANGLE) && menu_options[menu.select].mix != 0)
-					menu.page_param.stage.mix ^= true;
-				
-				//Select option if cross is pressed
-				if (pad_state.press & (PAD_START | PAD_CROSS))
-				{
-					menu.next_page = MenuPage_Stage;
-					if (menu.page_param.stage.mix && menu_options[menu.select].mix != 0)
-						menu.page_param.stage.id = menu_options[menu.select].mix;
-					else if (menu.page_param.stage.diff >= StageDiff_Erect)
-						menu.page_param.stage.id = menu_options[menu.select].erect;
-					else
-						menu.page_param.stage.id = menu_options[menu.select].stage;
-					menu.page_param.stage.story = false;
-					Trans_Start();
-				}
-				
-				//Return to main menu if circle is pressed
-				if (pad_state.press & PAD_CIRCLE)
-				{
-					menu.next_page = MenuPage_Main;
-					menu.next_select = 1; //Freeplay
-					Trans_Start();
-				}
-			}
-			
-			//Draw options
-			s32 next_scroll = menu.select * FIXED_DEC(24,1);
-			menu.scroll += (next_scroll - menu.scroll) >> 4;
-			
-			for (u8 i = 0; i < COUNT_OF(menu_options); i++)
-			{
-				//Get position on screen
-				s32 y = (i * 24) - 8 - (menu.scroll >> FIXED_SHIFT);
-				if (y <= -SCREEN_HEIGHT2 - 8)
-					continue;
-				if (y >= SCREEN_HEIGHT2 + 8)
-					break;
-				
-				//Draw text
-				menu.font_bold.draw(&menu.font_bold,
-					Menu_LowerIf(menu_options[i].text, menu.select != i),
-					48 + (y >> 2),
-					SCREEN_HEIGHT2 + y - 8,
-					FontAlign_Left
-				);
-			}
-			
-			//Draw background
-			fixed_t tgt_r = (fixed_t)((menu_options[menu.select].col >> 16) & 0xFF) << FIXED_SHIFT;
-			fixed_t tgt_g = (fixed_t)((menu_options[menu.select].col >>  8) & 0xFF) << FIXED_SHIFT;
-			fixed_t tgt_b = (fixed_t)((menu_options[menu.select].col >>  0) & 0xFF) << FIXED_SHIFT;
-			
-			menu.page_state.freeplay.back_r += (tgt_r - menu.page_state.freeplay.back_r) >> 4;
-			menu.page_state.freeplay.back_g += (tgt_g - menu.page_state.freeplay.back_g) >> 4;
-			menu.page_state.freeplay.back_b += (tgt_b - menu.page_state.freeplay.back_b) >> 4;
-			
-			Menu_DrawBack(
-				true,
-				8,
-				menu.page_state.freeplay.back_r >> (FIXED_SHIFT + 1),
-				menu.page_state.freeplay.back_g >> (FIXED_SHIFT + 1),
-				menu.page_state.freeplay.back_b >> (FIXED_SHIFT + 1),
-				0, 0, 0
-			);
-			break;
+			//Freeplay is its own program
+			Menu_Unload();
+			LoadScr_Start();
+			Menu_Load(MenuPage_Freeplay);
+			LoadScr_End();
+			return;
 		}
 		case MenuPage_Mods:
 		{

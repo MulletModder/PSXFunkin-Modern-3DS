@@ -6,6 +6,9 @@
 
 #include "lz4.h"
 
+//The CPU can read and write unaligned words with two instructions
+typedef struct { u32 v; } __attribute__((packed)) Lz4_Word;
+
 __attribute__((optimize("O2")))
 u32 Lz4_Unpack(const u8 *src, u8 *dst, u32 max)
 {
@@ -25,6 +28,8 @@ u32 Lz4_Unpack(const u8 *src, u8 *dst, u32 max)
 			u32 c;
 			do { c = *src++; len += c; } while (c == 255);
 		}
+		for (; len >= 4; len -= 4, dst += 4, src += 4)
+			((Lz4_Word*)dst)->v = ((const Lz4_Word*)src)->v;
 		for (; len != 0; len--)
 			*dst++ = *src++;
 		if (dst >= end)
@@ -42,11 +47,30 @@ u32 Lz4_Unpack(const u8 *src, u8 *dst, u32 max)
 		len += 4;
 		
 		const u8 *from = dst - off;
-		if (off >= 4 && ((off | (u32)dst) & 3) == 0)
+		if (off >= 4)
 		{
-			//Word aligned copy
-			for (; len >= 4; len -= 4, dst += 4, from += 4)
-				*(u32*)dst = *(const u32*)from;
+			if (((off | (u32)dst) & 3) == 0)
+			{
+				for (; len >= 4; len -= 4, dst += 4, from += 4)
+					*(u32*)dst = *(const u32*)from;
+			}
+			else
+			{
+				for (; len >= 4; len -= 4, dst += 4, from += 4)
+					((Lz4_Word*)dst)->v = ((const Lz4_Word*)from)->v;
+			}
+		}
+		else if (off == 1 && len >= 8)
+		{
+			//The same byte over and over
+			u32 c = *from;
+			for (; ((u32)dst & 3) != 0; len--)
+				*dst++ = c;
+			c |= c << 8;
+			c |= c << 16;
+			for (; len >= 4; len -= 4, dst += 4)
+				*(u32*)dst = c;
+			from = dst - 1;
 		}
 		for (; len != 0; len--)
 			*dst++ = *from++;
