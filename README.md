@@ -13,6 +13,7 @@ The current version of Friday Night Funkin' (0.8), rebuilt for the first PlaySta
 - Nene and Otis on the A-Bot, with bars that move to the music
 - Pause menu with the game's own pause music, difficulty change and practice mode
 - Cutscenes: the game's videos, the scenes on the stage and the week 6 dialogue
+- Results screen after a song or week, with the rank animations of Boyfriend and Pico
 - Game over screens, with Pico's own animation
 - Story Mode for every week
 
@@ -29,6 +30,8 @@ The current version of Friday Night Funkin' (0.8), rebuilt for the first PlaySta
 | <img src="docs/darnell.png" width="260" alt="Pico against Darnell on the street"> | <img src="docs/blazin.png" width="260" alt="Pico and Darnell fighting"> | <img src="docs/game-over.png" width="260" alt="Pico's game over screen"> |
 | **Pause menu** | **Week 6 dialogue** | **Cutscenes** |
 | <img src="docs/pause.png" width="260" alt="The pause menu over Bopeebo"> | <img src="docs/dialogue.png" width="260" alt="Senpai says: Not bad for an ugly worm"> | <img src="docs/cutscene.png" width="260" alt="Darnell with a spray can in the Weekend 1 cutscene"> |
+
+<img src="docs/results.png" width="260" alt="The results screen with a perfect rank">
 
 The pictures come from a PS1 emulator.
 
@@ -95,6 +98,7 @@ Erect columns have both Erect and Nightmare.
 - All 44 new song versions played to the end with this version in a PS1 emulator (PCSX ReARMed), with every note hit.
 - Every cutscene and dialogue ran before or after its song in the same emulator, and Story Mode went through week 6 and the end of Weekend 1.
 - The 3DS app went from the title screen through the Ugh cutscene into the song in a 3DS emulator (Azahar).
+- The cutscene player was checked with the PS1 CPU slowed down to 45%, and the whole Darnell video in Azahar.
 - Not tried yet: a real PS1 or 3DS, and 2-player mode.
 - Not in yet: rain, cars, mist, lightning, saved scores, subtitles in the videos, and the rare version of the Pico scene where the cigarette explodes.
 

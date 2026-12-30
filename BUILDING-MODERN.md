@@ -43,5 +43,7 @@ with its stage, characters and songs. The song list in Freeplay comes from there
 - `src/boot/modchar.c`: characters with one packed texture per frame (`.chr`, made by chr.py).
 - `src/freeplay/freeplay.c`: Freeplay and character select.
 - `src/boot/death.c`: game over.
+- `src/results`: the results screen. Its pictures, sounds and music come from `tools/fnfimport/results.py ASSETS LOOSE ISO SRC`.
+- `src/movie/movie.c`: the video player. Test changes with a slowed-down emulated CPU (`pcsx_rearmed_psxclock`), a real 3DS can be slower than a PC.
 - `src/boot/cutscene.c`: plays videos, and the table of what comes before and after each song.
 - `src/talk/talk.c`: the week 6 dialogue.
