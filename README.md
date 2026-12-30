@@ -37,13 +37,16 @@ The pictures come from a PS1 emulator.
 
 ## Install it on a 3DS
 
-You need a New 3DS with FBI, and a PC on the same Wi-Fi.
+You need a New 3DS with FBI, and the PC that holds the app on the same Wi-Fi.
 
-1. Extract both zips, `FunkinPSX-3DS-QR-install-part1.zip` and `-part2.zip`, into the same place on the PC.
-2. Double-click **Show QR code**.
-3. On the 3DS, open FBI, choose **Remote Install**, then **Scan QR Code**.
+<img src="docs/install-qr.png" width="300" alt="QR code that installs v0.4 from the PC">
 
-The QR code is made on your PC and points to your PC. There's no fixed code on this page because the 3DS can't sign in to a private repo. The app is 752 MB, too large for the files here, so the zips are kept outside the repo.
+1. On the PC, open the `FunkinPSX-3DS-v0.4` folder and double-click **Show QR code**. Leave its window open.
+2. On the 3DS, open FBI, choose **Remote Install**, then **Scan QR Code**, and scan the code above.
+
+The code points to `http://192.168.1.67:8282/FunkinPSX.cia`, so it only works at home. If the PC's page shows another address, scan the code on that page instead.
+
+The app is 797 MB, too large for the files here, and a 3DS can't sign in to a private repo, so the PC sends it.
 
 ## Play the PS1 disc
 
