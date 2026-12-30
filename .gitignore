@@ -17,3 +17,8 @@ iso/music/*/*.wav
 !iso/modern/*/*.bin
 !iso/modern/*/*.tim
 !iso/freeplay/*.tim
+!3ds/romfs/*.bin
+!3ds/romfs/*.cue
+3ds/romfs/FunkinPSX.bin
+3ds/build/
+*.cia

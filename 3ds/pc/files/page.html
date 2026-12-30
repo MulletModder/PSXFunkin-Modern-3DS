@@ -1,0 +1,9 @@
+<!DOCTYPE html><html lang="en"><meta charset="utf-8"><title>Funkin PSX for 3DS</title>
+<style>body{font:18px/1.5 "Segoe UI",sans-serif;background:#1e183c;color:#fff;margin:0;display:flex;gap:48px;align-items:center;justify-content:center;min-height:100vh;flex-wrap:wrap}
+#q{background:#fff;padding:20px;border-radius:12px}#q svg{display:block;width:380px;height:380px}h1{margin:0 0 8px;color:#ffbe3c}ol{padding-left:22px;max-width:420px}code{color:#ffbe3c}small{color:#bbb}</style>
+<div id="q"></div><div><h1>Funkin PSX for 3DS</h1><ol>
+<li>Connect the 3DS to the same Wi-Fi as this PC.</li><li>On the 3DS open FBI.</li><li>Choose Remote Install, then Scan QR Code.</li><li>Point the camera at this code and press A to install.</li></ol>
+<p>Leave the black window open until the install is done.</p><small>Address in the code: <code id="u"></code></small></div>
+<script src="qrcode.js"></script><script>
+var u="%URL%",q=qrcode(0,"M");q.addData(u);q.make();document.getElementById("q").innerHTML=q.createSvgTag({cellSize:8,margin:16,scalable:true});document.getElementById("u").textContent=u;
+</script></html>
