@@ -57,6 +57,8 @@ STAGES = {
  'mallXmasErect': [('back', 1.0, 1, 1, ['snowUnder', 'fgSnow']), ('back', .9, 2, 1, ['fog', 'bottomBoppers']), ('back', .35, 1, 1, ['bgEscalator', 'christmasTree']), ('back', .25, 1, 1, ['bgWalls', 'upperBoppers'])],
  'mallEvil': [('back', 1.0, 1, 1, ['evilSnow']), ('back', .2, 2, 1, ['bg', 'evilTree'])],
  'schoolErect': [('back', 1.0, 2, 1, ['street', 'treesFG', 'treesBG']), ('back', .75, 1, 1, ['school']), ('back', .4, 1, 1, ['sky', 'backTrees'])],
+ 'school': [('back', 1.0, 2, 1, ['street', 'treesFG', 'treesBG']), ('back', .75, 1, 1, ['school']), ('back', .4, 1, 1, ['sky', 'backTrees'])],   # only for talk.py
+ 'schoolEvil': [('back', 1.0, 2, 1, ['street']), ('back', .75, 1, 1, ['school']), ('back', .5, 1, 1, ['backTrees'])],
  'schoolEvilErect': [('back', 1.0, 2, 1, ['evilstreet']), ('back', .75, 1, 1, ['school', 'backspike']), ('back', .5, 1, 1, ['backspikes'])],
  'tankmanBattlefield': [('mid', 1.0, 1, 1, ['tankBricks']), ('back', 1.0, 2, 1, ['tankGround']), ('back', .4, 1, 1, ['ruins', 'smokeLeft', 'smokeRight', 'watchtower']), ('back', .2, 2, 1, ['tankSky', 'mountains', 'buildings'])],
  'tankmanBattlefieldErect': [('mid', 1.0, 1, 1, ['tankBricks']), ('back', 1.0, 2, 2, ['bg', 'sniper', 'guy'])],
@@ -104,8 +106,11 @@ def build(week):
     sn, pl, gf, op, songs, var = WEEKS[week]; out = f'{ISO}/modern/{week}'; os.makedirs(out, exist_ok=True); log = []
     st = json.load(open(f'{A}/data/stages/{sn}.json', encoding='utf-8-sig')); st['name'] = sn[0].upper() + sn[1:]; P = {p.get('name'): p for p in st['props']}; C = st['characters']; z = st.get('cameraZoom') or 1
     c = {k: Char(A, i, k == 'bf') for k, i in (('bf', pl), ('dad', op), ('gf', gf))}
+    if sn == 'phillyBlazin':   # both fighters were drawn around one point, where their fists meet the other one
+        o = {k: c[k].draw('idle', 0, C[k]['position'], C[k]['scale']) for k in ('bf', 'dad')}; r = {k: c[k].src('idle')[0].a.frame(0) for k in o}
+        d = [o['dad'][i] - r['dad'][i] * o['dad'][3] - o['bf'][i] + r['bf'][i] * o['bf'][3] for i in (1, 2)]; print('Pico moved by', d); C['bf']['position'] = [C['bf']['position'][i] + d[i] for i in (0, 1)]
     X0, Y0 = C['gf']['position']; foc = {k: c[k].focus(C[k]['position'], C[k].get('cameraOffsets') or [0, 0], C[k].get('scale') or 1) for k in ('bf', 'dad')}
-    if sn == 'phillyBlazin': foc['bf'] = foc['dad'] = (640 + 713 - 0, 1125 - 330)
+    if sn == 'phillyBlazin': foc['bf'] = foc['dad'] = (640 + 713 + 110, 1125 - 330)
     if sn == 'phillyBlazin': X0, Y0 = foc['bf']
     cam = [(foc['bf'][i] + foc['dad'][i]) / 2 for i in (0, 1)]; R = [abs(foc['bf'][i] - foc['dad'][i]) / 2 + 25 for i in (0, 1)]
     HX, HY = 640 / z / .88 + 10, 480 / z / .88 + 10   # the console's screen is taller than the game's

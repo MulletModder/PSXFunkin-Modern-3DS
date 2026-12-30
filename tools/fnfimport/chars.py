@@ -30,7 +30,7 @@ class AnimateSrc:
     def size(self, prefix): return self.b[2] - self.b[0], self.b[3] - self.b[1]
     def count(self, prefix):
         if prefix in self.a.labels: return self.a.labels[prefix][1]
-        return self.a._len(self.a.root) if not prefix else 0
+        return self.a._len(self.a.root) if not prefix or not self.a.labels else 0
     def frame(self, prefix, i):
         im, x, y = self.a.frame((self.a.labels[prefix][0] if prefix in self.a.labels else 0) + i); return im, x - self.b[0], y - self.b[1]
 

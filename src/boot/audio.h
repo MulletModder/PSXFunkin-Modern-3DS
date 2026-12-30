@@ -18,6 +18,9 @@ void Audio_LoadMusFile(CdlFILE *file);
 void Audio_LoadMus(const char *path);
 void Audio_PlayMus(boolean loops);
 void Audio_StopMus(void);
+void Audio_Pause(const CdlFILE *file); //Holds the song. The file is music for the pause menu, or NULL
+void Audio_PauseTick(void);
+void Audio_Resume(void);
 void Audio_SetVolume(u8 i, u16 vol_left, u16 vol_right);
 void Audio_LoadSfx(const u32 *data);
 void Audio_PlaySfx(u8 i);

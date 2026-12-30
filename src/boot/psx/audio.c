@@ -18,7 +18,7 @@
 #define SAMPLE_RATE 0x1000 //44100 Hz
 
 #define BUFFER_SIZE (13 << 11) //13 sectors
-#define CHUNK_SIZE (BUFFER_SIZE * audio_streamcontext.header.s.channels)
+#define CHUNK_SIZE (BUFFER_SIZE * audio_streamcontext.channels)
 
 #define BUFFER_TIME FIXED_DEC(((BUFFER_SIZE * 28) / 16), 44100)
 
@@ -29,6 +29,11 @@
 #define SFX_START_ADDR 0x40000
 #define SFX_HEADER 64
 #define SFX_SAMPLE_RATE 0x800 //22050 Hz
+
+//Music of the pause menu, above the sound effects. The song stays where it is.
+#define PAUSE_CHANNEL    8
+#define PAUSE_CHANNELS   2
+#define PAUSE_START_ADDR (0x80000 - BUFFER_SIZE * PAUSE_CHANNELS * 2)
 
 //SPU registers
 typedef struct
@@ -70,6 +75,8 @@ typedef struct
 	u32 cd_pos;
 	
 	//SPU state
+	u32 spu_base; //Where the buffers are
+	u8 channel, channels;
 	u32 spu_addr;
 	u32 spu_pos;
 	u32 spu_swap;
@@ -77,21 +84,31 @@ typedef struct
 	//Timing state
 	u32 timing_chunk;
 	fixed_t timing_pos, timing_start;
-	
-	//Header
-	union
-	{
-		struct
-		{
-			u8 channels;
-		} s;
-		u8 d[2048];
-	} header;
 } Audio_StreamContext;
 
 static volatile Audio_StreamContext audio_streamcontext;
 
+static u32 read_sector[2048 / 4];
+
 static void Audio_Halt(void);
+
+//The song while the game is paused
+static volatile enum
+{
+	PauseState_None,
+	PauseState_Wait, //The song is still reading from the CD
+	PauseState_Load, //Reading the first part of the pause music
+	PauseState_Play,
+} pause_state;
+
+static Audio_StreamContext pause_context;
+static const CdlFILE *pause_file;
+static fixed_t pause_time;
+static u16 pause_wait;
+static struct
+{
+	u16 freq, vol_left, vol_right;
+} pause_voice[PAUSE_CHANNEL];
 
 void Audio_StreamIRQ_SPU(void)
 {
@@ -109,13 +126,13 @@ void Audio_StreamIRQ_SPU(void)
 	
 	//Update addresses
 	if ((audio_streamcontext.spu_swap ^= 1) != 0)
-		audio_streamcontext.spu_addr = BUFFER_START_ADDR + CHUNK_SIZE;
+		audio_streamcontext.spu_addr = audio_streamcontext.spu_base + CHUNK_SIZE;
 	else
-		audio_streamcontext.spu_addr = BUFFER_START_ADDR;
+		audio_streamcontext.spu_addr = audio_streamcontext.spu_base;
 	audio_streamcontext.spu_pos = 0;
 	
-	for (int i = 0; i < audio_streamcontext.header.s.channels; i++)
-		SPU_CHANNELS[i].loop_addr = SPU_RAM_ADDR(audio_streamcontext.spu_addr + BUFFER_SIZE * i);
+	for (int i = 0; i < audio_streamcontext.channels; i++)
+		SPU_CHANNELS[audio_streamcontext.channel + i].loop_addr = SPU_RAM_ADDR(audio_streamcontext.spu_addr + BUFFER_SIZE * i);
 	
 	//Check for loop
 	if (audio_streamcontext.loops)
@@ -152,8 +169,6 @@ void Audio_StreamIRQ_SPU(void)
 	CdControlF(CdlReadN, (u8*)&pos);
 }
 
-static u32 read_sector[2048 / 4];
-
 void Audio_StreamIRQ_CD(CdlIntrResult event, u8 *payload)
 {
 	(void)payload;
@@ -185,7 +200,7 @@ void Audio_StreamIRQ_CD(CdlIntrResult event, u8 *payload)
 			case Audio_StreamState_Ini:
 			{
 				//Update addresses
-				audio_streamcontext.spu_addr = BUFFER_START_ADDR + CHUNK_SIZE;
+				audio_streamcontext.spu_addr = audio_streamcontext.spu_base + CHUNK_SIZE;
 				audio_streamcontext.spu_swap = 1;
 				audio_streamcontext.spu_pos = 0;
 				
@@ -271,7 +286,10 @@ void Audio_LoadMusFile(CdlFILE *file)
 	Audio_StopMus();
 	
 	//Read header
-	IO_ReadSectors(CdPosToInt(&file->pos), 1, (IO_Data)audio_streamcontext.header.d);
+	IO_ReadSectors(CdPosToInt(&file->pos), 1, read_sector);
+	audio_streamcontext.channels = *((u8*)read_sector);
+	audio_streamcontext.channel = 0;
+	audio_streamcontext.spu_base = BUFFER_START_ADDR;
 	
 	//Reset context
 	audio_streamcontext.state = Audio_StreamState_Ini;
@@ -330,7 +348,7 @@ void Audio_PlayMus(boolean loops)
 	audio_streamcontext.loops = loops;
 	
 	u16 key_or = 0;
-	for (int i = 0; i < audio_streamcontext.header.s.channels; i++)
+	for (int i = 0; i < audio_streamcontext.channels; i++)
 	{
 		SPU_CHANNELS[i].addr       = SPU_RAM_ADDR(BUFFER_START_ADDR + BUFFER_SIZE * i);
 		SPU_CHANNELS[i].loop_addr  = SPU_CHANNELS[i].addr + SPU_RAM_ADDR(CHUNK_SIZE);
@@ -368,11 +386,8 @@ static void Audio_Halt(void)
 	CdReadyCallback(NULL);
 }
 
-void Audio_StopMus(void)
+static void Audio_PauseDrive(void)
 {
-	//Stop streaming
-	Audio_Halt();
-	
 	//The stream may have just sent a command to the drive. Sending another one
 	//before that one is done can lock up the drive, so give it time to finish.
 	for (int i = 0; i < 2; i++)
@@ -386,6 +401,149 @@ void Audio_StopMus(void)
 	for (int i = 0; i < 2; i++)
 		VSync(0);
 	CdSync(0, NULL);
+}
+
+void Audio_StopMus(void)
+{
+	//Stop streaming, also the music of the pause menu
+	pause_state = PauseState_None;
+	Audio_Halt();
+	Audio_PauseDrive();
+}
+
+//Pausing: the voices of the song are stopped where they are, so the song goes
+//on at the very same sample later. Its buffers and its place on the CD are kept.
+void Audio_Pause(const CdlFILE *file)
+{
+	if (pause_state != PauseState_None)
+		return;
+	
+	for (int i = 0; i < PAUSE_CHANNEL; i++)
+	{
+		pause_voice[i].freq = SPU_CHANNELS[i].freq;
+		pause_voice[i].vol_left = SPU_CHANNELS[i].vol_left;
+		pause_voice[i].vol_right = SPU_CHANNELS[i].vol_right;
+		SPU_CHANNELS[i].vol_left = 0;
+		SPU_CHANNELS[i].vol_right = 0;
+		SPU_CHANNELS[i].freq = 0;
+	}
+	
+	pause_file = file;
+	pause_time = timer_sec;
+	pause_wait = 0;
+	pause_state = PauseState_Wait;
+}
+
+void Audio_PauseTick(void)
+{
+	switch (pause_state)
+	{
+		case PauseState_Wait:
+		{
+			//Wait until the song has read its part from the CD, and the drive is done
+			boolean idle = audio_streamcontext.state == Audio_StreamState_Playing && audio_streamcontext.spu_pos >= CHUNK_SIZE;
+			if (!idle || pause_file == NULL || pause_file->size == 0)
+			{
+				pause_wait = 0;
+				break;
+			}
+			if (++pause_wait < 6 || CdSync(1, NULL) != CdlComplete)
+				break;
+			
+			//Put the song aside
+			SpuIRQDisable();
+			pause_context = audio_streamcontext;
+			
+			//Start somewhere in the first half of the pause music
+			audio_streamcontext.channel = PAUSE_CHANNEL;
+			audio_streamcontext.channels = PAUSE_CHANNELS;
+			audio_streamcontext.spu_base = PAUSE_START_ADDR;
+			audio_streamcontext.spu_addr = PAUSE_START_ADDR;
+			audio_streamcontext.spu_swap = 0;
+			audio_streamcontext.spu_pos = 0;
+			audio_streamcontext.loops = true;
+			audio_streamcontext.cd_lba = CdPosToInt((CdlLOC*)&pause_file->pos) + 1;
+			audio_streamcontext.cd_length = ((pause_file->size + 2047) >> 11) - 1;
+			u32 chunks = audio_streamcontext.cd_length / (CHUNK_SIZE >> 11);
+			audio_streamcontext.cd_pos = ((u32)timer_sec % (chunks / 2 + 1)) * (CHUNK_SIZE >> 11);
+			audio_streamcontext.state = Audio_StreamState_Ini;
+			
+			CdlLOC pos;
+			CdIntToPos(audio_streamcontext.cd_lba + audio_streamcontext.cd_pos, &pos);
+			CdControlF(CdlReadN, (u8*)&pos);
+			pause_state = PauseState_Load;
+			break;
+		}
+		case PauseState_Load:
+		{
+			if (audio_streamcontext.state != Audio_StreamState_Playing)
+				break;
+			for (int i = 0; i < PAUSE_CHANNELS; i++)
+			{
+				volatile Audio_SPUChannel *channel = &SPU_CHANNELS[PAUSE_CHANNEL + i];
+				channel->vol_left   = 0;
+				channel->vol_right  = 0;
+				channel->addr       = SPU_RAM_ADDR(PAUSE_START_ADDR + BUFFER_SIZE * i);
+				channel->freq       = SAMPLE_RATE;
+				channel->adsr_param = 0x9FC080FF;
+			}
+			SPU_KEY_ON = ((1 << PAUSE_CHANNELS) - 1) << PAUSE_CHANNEL;
+			for (int i = 0; i < PAUSE_CHANNELS; i++)
+				SPU_CHANNELS[PAUSE_CHANNEL + i].loop_addr = SPU_RAM_ADDR(PAUSE_START_ADDR + CHUNK_SIZE + BUFFER_SIZE * i);
+			pause_wait = 0;
+			pause_state = PauseState_Play;
+			break;
+		}
+		case PauseState_Play:
+		{
+			//Fade in
+			if (pause_wait < 0x2C00)
+			{
+				pause_wait += 0x30;
+				SPU_CHANNELS[PAUSE_CHANNEL + 0].vol_left  = pause_wait;
+				SPU_CHANNELS[PAUSE_CHANNEL + 1].vol_right = pause_wait;
+			}
+			break;
+		}
+		default:
+			break;
+	}
+}
+
+void Audio_Resume(void)
+{
+	if (pause_state == PauseState_None)
+		return;
+	
+	if (pause_state != PauseState_Wait)
+	{
+		//Stop the pause music
+		audio_streamcontext.state = Audio_StreamState_Stopped;
+		SpuIRQDisable();
+		for (int i = 0; i < PAUSE_CHANNELS; i++)
+		{
+			SPU_CHANNELS[PAUSE_CHANNEL + i].vol_left  = 0;
+			SPU_CHANNELS[PAUSE_CHANNEL + i].vol_right = 0;
+			SPU_CHANNELS[PAUSE_CHANNEL + i].freq      = 0;
+		}
+		SPU_KEY_OFF = ((1 << PAUSE_CHANNELS) - 1) << PAUSE_CHANNEL;
+		Audio_PauseDrive();
+		
+		//Go on with the song
+		audio_streamcontext = pause_context;
+		SpuSetIRQAddr(audio_streamcontext.spu_addr);
+		SpuIRQEnable();
+	}
+	
+	if (audio_streamcontext.timing_start >= 0)
+		audio_streamcontext.timing_start += timer_sec - pause_time;
+	for (int i = 0; i < PAUSE_CHANNEL; i++)
+	{
+		SPU_CHANNELS[i].freq = pause_voice[i].freq;
+		SPU_CHANNELS[i].vol_left = pause_voice[i].vol_left;
+		SPU_CHANNELS[i].vol_right = pause_voice[i].vol_right;
+	}
+	pause_state = PauseState_None;
 }
 
 void Audio_SetVolume(u8 i, u16 vol_left, u16 vol_right)
@@ -410,13 +568,15 @@ void Audio_LoadSfx(const u32 *data)
 
 void Audio_PlaySfx(u8 i)
 {
-	volatile Audio_SPUChannel *channel = &SPU_CHANNELS[SFX_CHANNEL];
+	//The third sound of a file has a voice of its own, so that the others don't end it
+	u8 voice = (i >= 2) ? (SFX_CHANNEL - 1) : SFX_CHANNEL;
+	volatile Audio_SPUChannel *channel = &SPU_CHANNELS[voice];
 	channel->vol_left   = 0x3FFF;
 	channel->vol_right  = 0x3FFF;
 	channel->addr       = SPU_RAM_ADDR(SFX_START_ADDR + sfx_start[1 + i]);
 	channel->freq       = SFX_SAMPLE_RATE;
 	channel->adsr_param = 0x9FC080FF;
-	SPU_KEY_ON = 1 << SFX_CHANNEL;
+	SPU_KEY_ON = 1 << voice;
 }
 
 fixed_t Audio_GetTime(void)

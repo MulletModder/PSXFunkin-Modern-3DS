@@ -12,7 +12,7 @@
 #include "pad.h"
 #include "main.h"
 #include "random.h"
-#include "movie.h"
+#include "cutscene.h"
 #include "network.h"
 
 #include "menu/menu.h"
@@ -1153,6 +1153,9 @@ void Stage_Load(StageId id, StageDiff difficulty, boolean story)
 	//Initialize stage according to mode
 	stage.note_swap = (stage.mode == StageMode_Swap) ? NOTE_FLAG_OPPONENT : 0;
 	
+	//Load pause menu
+	Pause_Load();
+	
 	//Load music
 	stage.note_scroll = 0;
 	Stage_LoadMusic();
@@ -1179,6 +1182,9 @@ void Stage_Load(StageId id, StageDiff difficulty, boolean story)
 
 void Stage_LoadScr(StageId id, StageDiff difficulty, boolean story)
 {
+	//Play the cutscene that comes before this song
+	Cutscene_Play(id, false, story);
+	
 	//Wrap stage load in loading screen
 	LoadScr_Start();
 	Stage_Load(id, difficulty, story);
@@ -1230,7 +1236,7 @@ static boolean Stage_NextStage(void)
 		return false;
 	}
 	stage.stage_def = &stage_defs[stage.stage_id];
-	stage.next_load = strcmp(last_def->overlay_path, stage.stage_def->overlay_path) != 0;
+	stage.next_load = strcmp(last_def->overlay_path, stage.stage_def->overlay_path) != 0 || Cutscene_Has(stage.stage_id, false, true);
 	return true;
 }
 
@@ -1252,18 +1258,40 @@ void Stage_Tick(void)
 	else
 	#endif
 	{
-		//Return to menu when start is pressed (the game over screen has its own controls)
-		if ((pad_state.press & PAD_START) && stage.state == StageState_Play)
-		{
-			stage.trans = StageTrans_Menu;
-			Trans_Start();
-		}
+		//Pause when start is pressed (the game over screen has its own controls)
+		if ((pad_state.press & PAD_START) && stage.state == StageState_Play && Trans_Idle() && (stage.note_scroll < 0 || Audio_IsPlaying()))
+			if (!Pause_Active())
+				Pause_Start();
 	}
 	
 	if (Trans_Tick())
 	{
+		Pause_Leave();
 		switch (stage.trans)
 		{
+			case StageTrans_Cutscene:
+			{
+				//Play the cutscene that comes after this song, and then go on
+				u8 last = stage.stage_id;
+				boolean next = stage.story && Stage_NextStage();
+				stage.next_load = false;
+				Stage_Unload();
+				Cutscene_Play(last, true, stage.story);
+				if (next)
+				{
+					Stage_LoadScr(stage.stage_id, stage.stage_diff, stage.story);
+					Trans_Clear();
+					Timer_Reset();
+				}
+				else
+				{
+					LoadScr_Start();
+					Menu_Load(stage.story ? MenuPage_Story : MenuPage_Freeplay);
+					LoadScr_End();
+					return;
+				}
+				break;
+			}
 			case StageTrans_NextStage:
 				//Load next stage
 				if (stage.next_load || Stage_NextStage())
@@ -1342,9 +1370,16 @@ void Stage_Tick(void)
 		}
 	}
 	
+	//The pause menu is drawn over the last frame
+	if (Pause_Tick())
+		return;
+	
 	//Check if player has died
-	if (stage.state == StageState_Play && stage.mode < StageMode_2P && stage.player_state[0].health <= 0 && Trans_Idle())
+	if (!Pause_Practice() && stage.state == StageState_Play && stage.mode < StageMode_2P && stage.player_state[0].health <= 0 && Trans_Idle())
+	{
+		Pause_Died();
 		Death_Start();
+	}
 	
 	switch (stage.state)
 	{
@@ -1427,6 +1462,11 @@ void Stage_Tick(void)
 					if (stage.next_load)
 					{
 						//Already on the way to a song in another overlay
+					}
+					else if (Cutscene_Has(stage.stage_id, true, stage.story))
+					{
+						stage.trans = StageTrans_Cutscene;
+						Trans_Start();
 					}
 					else if (stage.story == false)
 					{

@@ -85,6 +85,12 @@ void Timer_Tick(void)
 		timer_secbase = timer_sec;
 		timer_countbase = timer_lcount;
 	}
+	//Keep the numbers small, or the division below overflows after 17 minutes
+	while (timer_count - timer_countbase >= timer_persec)
+	{
+		timer_countbase += timer_persec;
+		timer_secbase += FIXED_UNIT;
+	}
 	fixed_t next_sec = timer_secbase + FIXED_DIV(timer_count - timer_countbase, timer_persec);
 	
 	timer_dt = next_sec - timer_sec;

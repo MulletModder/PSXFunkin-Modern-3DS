@@ -27,6 +27,7 @@
 				<file name = "menu.exe" type = "data" source = "iso/menu/menu.exe"/>
 				<file name = "freeplay.exe" type = "data" source = "iso/freeplay/freeplay.exe"/>
 				<file name = "menu.mus" type = "data" source = "iso/music/freakyMenu/freakyMenu.mus"/>
+				<file name = "select.mus" type = "data" source = "iso/music/stayfunky/stayfunky.mus"/>
 			</dir>
 			
 			<!-- Week 1 assets -->
@@ -75,6 +76,46 @@
 				<file name = "week6_3.mus" type = "data" source = "iso/music/thorns/thorns.mus"/>
 			</dir>
 			
+			<!-- Cutscenes, made by tools/fnfimport/movies.py -->
+			<dir name = "movie">
+				<file name = "movie.exe" type = "data" source = "iso/movie/movie.exe"/>
+				<file name = "darnell.str" type = "mixed" source = "iso/cutscene/darnell.str"/>
+				<file name = "2hot.str" type = "mixed" source = "iso/cutscene/2hot.str"/>
+				<file name = "blazin.str" type = "mixed" source = "iso/cutscene/blazin.str"/>
+				<file name = "ugh.str" type = "mixed" source = "iso/cutscene/ugh.str"/>
+				<file name = "guns.str" type = "mixed" source = "iso/cutscene/guns.str"/>
+				<file name = "stress.str" type = "mixed" source = "iso/cutscene/stress.str"/>
+				<file name = "stressp.str" type = "mixed" source = "iso/cutscene/stressp.str"/>
+				<file name = "can.str" type = "mixed" source = "iso/cutscene/can.str"/>
+				<file name = "pico1.str" type = "mixed" source = "iso/cutscene/pico1.str"/>
+				<file name = "pico2.str" type = "mixed" source = "iso/cutscene/pico2.str"/>
+				<file name = "santa.str" type = "mixed" source = "iso/cutscene/santa.str"/>
+				<file name = "tankend.str" type = "mixed" source = "iso/cutscene/tankend.str"/>
+				<file name = "horror.str" type = "mixed" source = "iso/cutscene/horror.str"/>
+				<file name = "crazy.str" type = "mixed" source = "iso/cutscene/crazy.str"/>
+			</dir>
+
+			<!-- Conversations of week 6, made by tools/fnfimport/talk.py -->
+			<dir name = "talk">
+				<file name = "talk.exe" type = "data" source = "iso/talk/talk.exe"/>
+				<file name = "talk.sfx" type = "data" source = "iso/talk/talk.sfx"/>
+				<file name = "lunch.mus" type = "data" source = "iso/music/lunch/lunch.mus"/>
+				<file name = "scary.mus" type = "data" source = "iso/music/scary/scary.mus"/>
+				<file name = "senpai.tlk" type = "data" source = "iso/talk/senpai.tlk"/>
+				<file name = "roses.tlk" type = "data" source = "iso/talk/roses.tlk"/>
+				<file name = "thorns.tlk" type = "data" source = "iso/talk/thorns.tlk"/>
+				<file name = "senpaip.tlk" type = "data" source = "iso/talk/senpaip.tlk"/>
+				<file name = "rosesp.tlk" type = "data" source = "iso/talk/rosesp.tlk"/>
+			</dir>
+
+			<!-- Pause menu -->
+			<dir name = "pause">
+				<file name = "font.bin" type = "data" source = "iso/pause/font.bin"/>
+				<file name = "bf.mus" type = "data" source = "iso/music/breakfast/breakfast.mus"/>
+				<file name = "pico.mus" type = "data" source = "iso/music/breakfast-pico/breakfast-pico.mus"/>
+				<file name = "pixel.mus" type = "data" source = "iso/music/breakfast-pixel/breakfast-pixel.mus"/>
+			</dir>
+
 			<!-- Weekend 1 assets -->
 			<!-- Game over: animations, sounds and music -->
 			<dir name = "death">

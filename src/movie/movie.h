@@ -9,7 +9,7 @@
 
 #include "psx.h"
 
-//Movie interface
-void Movie_Play(const char *path, u32 length);
+//Only while the movie overlay is loaded, see boot/cutscene.c
+void Movie_Run(const char *path);
 
 #endif
