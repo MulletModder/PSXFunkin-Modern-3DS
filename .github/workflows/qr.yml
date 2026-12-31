@@ -2,9 +2,6 @@ name: Make QR code
 # The repo is private, so the 3DS needs a temporary link. This makes a fresh one and puts its QR code on the page.
 on:
   workflow_dispatch:
-  schedule:
-    # every hour; a link was still good after 90 minutes
-    - cron: '23 * * * *'
 permissions:
   contents: write
 concurrency:

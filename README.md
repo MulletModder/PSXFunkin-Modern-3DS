@@ -26,7 +26,7 @@ You need a New 3DS with FBI and Wi-Fi.
 1. Open this page on a PC or phone.
 2. On the 3DS, open FBI, choose **Remote Install**, then **Scan QR Code**, and scan the code above.
 
-The repo is private, so each code is temporary. GitHub puts a fresh one here every hour. If a scan fails, open **[Make QR code](../../actions/workflows/qr.yml)**, press **Run workflow** twice, and reload this page after a minute. Anyone with a code can download the app (797 MB) until it expires.
+Each code is temporary. If a scan fails, open **[Make QR code](../../actions/workflows/qr.yml)**, press **Run workflow** twice, and reload this page after a minute. Anyone with a code can download the app (797 MB) until it expires.
 
 The files are also under [Releases](../../releases/latest): the 3DS app, the PS1 disc and a kit that installs over home Wi-Fi.
 
