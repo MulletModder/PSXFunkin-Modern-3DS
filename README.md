@@ -17,6 +17,18 @@ The current version of Friday Night Funkin' (0.8), rebuilt for the first PlaySta
 - Game over screens, with Pico's own animation
 - Story Mode for every week
 
+## Get the game
+
+<img src="docs/QR.png" width="320" alt="QR code that installs the app">
+
+You need a New 3DS with FBI and Wi-Fi.
+
+1. Open **[Make QR code](../../actions/workflows/qr.yml)**, press **Run workflow**, then the green **Run workflow** button.
+2. After about a minute, reload this page. The code above is new and works for 15 minutes.
+3. On the 3DS, open FBI, choose **Remote Install**, then **Scan QR Code**.
+
+The repo is private, so a code can't last forever. Anyone with a code can download the app (797 MB, on the `install` branch) until it expires.
+
 ## Screenshots
 
 | Choose Boyfriend | Choose Pico | Freeplay |
@@ -34,18 +46,6 @@ The current version of Friday Night Funkin' (0.8), rebuilt for the first PlaySta
 <img src="docs/results.png" width="260" alt="The results screen with a perfect rank">
 
 The pictures come from a PS1 emulator.
-
-## Install it on a 3DS
-
-<img src="docs/QR.png" width="320" alt="QR code that installs the app">
-
-You need a New 3DS with FBI and Wi-Fi.
-
-1. Open **[Make QR code](../../actions/workflows/qr.yml)**, press **Run workflow**, then the green **Run workflow** button.
-2. After about a minute, reload this page. The code above is new and works for 15 minutes.
-3. On the 3DS, open FBI, choose **Remote Install**, then **Scan QR Code**.
-
-The repo is private, so a code can't last forever. Anyone with a code can download the app (797 MB, on the `install` branch) until it expires.
 
 ## Play the PS1 disc
 
