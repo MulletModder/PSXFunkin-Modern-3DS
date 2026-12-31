@@ -23,11 +23,10 @@ The current version of Friday Night Funkin' (0.8), rebuilt for the first PlaySta
 
 You need a New 3DS with FBI and Wi-Fi.
 
-1. Open **[Make QR code](../../actions/workflows/qr.yml)**, press **Run workflow**, then the green **Run workflow** button.
-2. After about a minute, reload this page. The code above is new and works for 15 minutes.
-3. On the 3DS, open FBI, choose **Remote Install**, then **Scan QR Code**.
+1. Open this page on a PC or phone.
+2. On the 3DS, open FBI, choose **Remote Install**, then **Scan QR Code**, and scan the code above.
 
-The repo is private, so a code can't last forever. Anyone with a code can download the app (797 MB, on the `install` branch) until it expires.
+The repo is private, so each code is temporary. GitHub puts a fresh one here every hour. If a scan fails, open **[Make QR code](../../actions/workflows/qr.yml)**, press **Run workflow** twice, and reload this page after a minute. Anyone with a code can download the app (797 MB) until it expires.
 
 The files are also under [Releases](../../releases/latest): the 3DS app, the PS1 disc and a kit that installs over home Wi-Fi.
 
