@@ -29,6 +29,8 @@ You need a New 3DS with FBI and Wi-Fi.
 
 The repo is private, so a code can't last forever. Anyone with a code can download the app (797 MB, on the `install` branch) until it expires.
 
+The files are also under [Releases](../../releases/latest): the 3DS app, the PS1 disc and a kit that installs over home Wi-Fi.
+
 ## Screenshots
 
 | Choose Boyfriend | Choose Pico | Freeplay |
@@ -49,7 +51,7 @@ The pictures come from a PS1 emulator.
 
 ## Play the PS1 disc
 
-Extract both `PSXFunkin-Modern-disc` zips into the same folder, double-click **Join disc** once, and open `PSXFunkin.cue` in a PS1 emulator.
+Download the disc zip from [Releases](../../releases/latest), extract it, and open `PSXFunkin.cue` in a PS1 emulator.
 
 ## Controls
 
