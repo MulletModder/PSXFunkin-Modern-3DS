@@ -37,12 +37,15 @@ The pictures come from a PS1 emulator.
 
 ## Install it on a 3DS
 
+<img src="docs/QR.png" width="320" alt="QR code that installs the app">
+
 You need a New 3DS with FBI and Wi-Fi.
 
-1. On the PC, open `FunkinPSX-3DS`, then `online-qr`, and double-click **Make online QR code**. A fresh code opens in the browser.
-2. On the 3DS, open FBI, choose **Remote Install**, then **Scan QR Code**.
+1. Open **[Make QR code](../../actions/workflows/qr.yml)**, press **Run workflow**, then the green **Run workflow** button.
+2. After about a minute, reload this page. The code above is new and works for 15 minutes.
+3. On the 3DS, open FBI, choose **Remote Install**, then **Scan QR Code**.
 
-The app (797 MB) is on this repo's `install` branch, in Git LFS. The repo is private, so each code holds a temporary link. Anyone with a code can download the app until its link expires.
+The repo is private, so a code can't last forever. Anyone with a code can download the app (797 MB, on the `install` branch) until it expires.
 
 ## Play the PS1 disc
 

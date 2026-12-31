@@ -1,0 +1,38 @@
+name: Make QR code
+# The repo is private, so the 3DS needs a temporary link. This makes a fresh one and puts its QR code on the page.
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: qr
+  cancel-in-progress: true
+jobs:
+  qr:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: docs
+      - name: Make the code
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          pip install -q segno==1.6.6
+          URL=$(gh api "repos/$GITHUB_REPOSITORY/contents/FunkinPSX.cia?ref=install" --jq .download_url)
+          echo "::add-mask::$URL"
+          SIZE=$(curl -sIL "$URL" | tr -d '\r' | awk 'tolower($1)=="content-length:"{n=$2} END{print n}')
+          echo "The app behind the link has $SIZE bytes"
+          test "$SIZE" -gt 100000000
+          URL="$URL" TZ=America/Chicago python3 - <<'P'
+          import os, segno
+          segno.make(os.environ['URL'], error='l', micro=False).save('docs/QR.png', scale=8, border=4)
+          P
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add docs/QR.png
+          git commit -qm "Fresh QR code, $(TZ=America/Chicago date '+%b %-d, %-I:%M %p') Central time"
+          git pull -q --rebase && git push -q
+      - name: Keep the link alive for 15 minutes
+        run: sleep 900
